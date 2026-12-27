@@ -15,6 +15,12 @@ class ValidationError extends AppError {
   }
 }
 
+class UnauthorizedError extends AppError {
+  constructor(message) {
+    super(401, 'UNAUTHORIZED', message);
+  }
+}
+
 class NotFoundError extends AppError {
   constructor(message) {
     super(404, 'NOT_FOUND', message);
@@ -27,4 +33,17 @@ class ConflictError extends AppError {
   }
 }
 
-module.exports = { AppError, ValidationError, NotFoundError, ConflictError };
+class TooManyRequestsError extends AppError {
+  constructor(message) {
+    super(429, 'TOO_MANY_REQUESTS', message);
+  }
+}
+
+module.exports = {
+  AppError,
+  ValidationError,
+  UnauthorizedError,
+  NotFoundError,
+  ConflictError,
+  TooManyRequestsError,
+};

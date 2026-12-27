@@ -21,6 +21,12 @@ describe('POST /api/orders', () => {
     });
   });
 
+  test('includes a priority score in the response', async () => {
+    const order = validOrder({ quantity: 5000, dueDate: today() });
+    const res = await api.post('/api/orders').send(order);
+    expect(res.body.data.priorityScore).toBe(100);
+  });
+
   test('trims the product name', async () => {
     const res = await api.post('/api/orders').send(validOrder({ productName: '  Gearbox  ' }));
     expect(res.body.data.productName).toBe('Gearbox');
