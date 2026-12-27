@@ -1,5 +1,5 @@
 /**
- * Measures GET /api/orders against 100,000 orders, with and without the indexes.
+ * Measures the requests the dashboard makes against 100,000 orders, with and without the indexes.
  * Runs the real app on a temporary database. Usage: npm run benchmark
  */
 const fs = require('node:fs');
@@ -16,13 +16,14 @@ const ORDER_COUNT = 100_000;
 const BATCH_SIZE = 100; // SQLite limits the number of values in one insert.
 const WARM_UP_REQUESTS = 20;
 const MEASURED_REQUESTS = 100;
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 25; // The same as the dashboard.
 
-const QUERIES = {
-  'First page': `limit=${PAGE_SIZE}`,
-  'First page, Pending only': `limit=${PAGE_SIZE}&status=Pending`,
-  Search: `limit=${PAGE_SIZE}&search=part 4242`,
-  'Last page': `limit=${PAGE_SIZE}&page=${ORDER_COUNT / PAGE_SIZE}`,
+const REQUESTS = {
+  'First page': `?limit=${PAGE_SIZE}`,
+  'First page, Pending only': `?limit=${PAGE_SIZE}&status=Pending`,
+  Search: `?limit=${PAGE_SIZE}&search=part 4242`,
+  'Last page': `?limit=${PAGE_SIZE}&page=${ORDER_COUNT / PAGE_SIZE}`,
+  Summary: '/summary',
 };
 
 async function insertOrders(db) {
@@ -58,8 +59,8 @@ async function medianTime(url, headers) {
 
 async function measureAll(baseUrl, headers) {
   const results = {};
-  for (const [name, query] of Object.entries(QUERIES)) {
-    results[name] = await medianTime(`${baseUrl}?${query}`, headers);
+  for (const [name, request] of Object.entries(REQUESTS)) {
+    results[name] = await medianTime(`${baseUrl}${request}`, headers);
   }
   return results;
 }
@@ -85,7 +86,7 @@ async function main() {
     console.log(`Median response time with ${ORDER_COUNT} orders`);
     console.table(
       Object.fromEntries(
-        Object.keys(QUERIES).map((name) => [
+        Object.keys(REQUESTS).map((name) => [
           name,
           {
             'With indexes (ms)': withIndexes[name].toFixed(1),

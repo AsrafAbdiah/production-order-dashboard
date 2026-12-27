@@ -68,6 +68,7 @@ describe('protected order routes', () => {
     ['get', '/api/orders'],
     ['post', '/api/orders'],
     ['patch', '/api/orders/1'],
+    ['get', '/api/orders/summary'],
   ])('%s %s needs a login', async (method, path) => {
     const res = await anonymous[method](path).send(validOrder());
     expect(res.status).toBe(401);

@@ -42,6 +42,29 @@ function createOrderRepository(db) {
       return Object.fromEntries((await query).map((row) => [row.status, Number(row.count)]));
     },
 
+    /** Totals for open orders. Dates are inclusive YYYY-MM-DD strings. */
+    async summarizeOpen({ today, soonUntil }) {
+      const row = await db('orders')
+        .whereNot({ status: 'Completed' })
+        .count({ open: '*' })
+        .sum({ units: 'quantity' })
+        .select(
+          db.raw('SUM(CASE WHEN due_date < ? THEN 1 ELSE 0 END) AS late', [today]),
+          db.raw('SUM(CASE WHEN due_date BETWEEN ? AND ? THEN 1 ELSE 0 END) AS due_soon', [
+            today,
+            soonUntil,
+          ]),
+        )
+        .first();
+      // SUM is null when there are no open orders.
+      return {
+        openOrders: Number(row.open),
+        lateOrders: Number(row.late ?? 0),
+        dueSoonOrders: Number(row.due_soon ?? 0),
+        openUnits: Number(row.units ?? 0),
+      };
+    },
+
     async findById(id) {
       const row = await db('orders').where({ id }).first();
       return row ? toOrder(row) : null;

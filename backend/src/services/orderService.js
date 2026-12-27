@@ -1,5 +1,5 @@
 const { ConflictError, NotFoundError } = require('../errors/AppError');
-const { today } = require('../dates');
+const { today, addDays } = require('../dates');
 const { ORDER_STATUS, NEXT_STATUSES, canTransition } = require('./orderStatus');
 const { calculatePriorityScore } = require('./priorityScore');
 
@@ -12,6 +12,9 @@ const present = (order) => ({
   priorityScore: calculatePriorityScore(order, today()),
   nextStatuses: NEXT_STATUSES[order.status],
 });
+
+/** "Due soon" means due today or within this many days. */
+const DUE_SOON_DAYS = 7;
 
 /** Business rules for orders. Knows nothing about HTTP or SQL. */
 function createOrderService(orderRepository) {
@@ -32,6 +35,13 @@ function createOrderService(orderRepository) {
         data: orders.map(present),
         meta: { page, limit, total, totalPages: Math.ceil(total / limit), statusCounts },
       };
+    },
+
+    async summarizeOrders() {
+      return orderRepository.summarizeOpen({
+        today: today(),
+        soonUntil: addDays(today(), DUE_SOON_DAYS),
+      });
     },
 
     async createOrder(input) {
