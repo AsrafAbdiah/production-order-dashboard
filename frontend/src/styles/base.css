@@ -1,0 +1,127 @@
+:root {
+  --ground: #e8ecea;
+  --surface: #ffffff;
+  --ink: #1c2b2a;
+  --muted: #52625f;
+  --line: #ccd5d2;
+  --control-line: #74857f;
+  --machine-green: #1c5b4a;
+  --machine-green-deep: #124136;
+  --amber: #e0a100;
+  --alarm: #b42318;
+  --focus: #0b57d0;
+
+  --radius: 4px;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+
+  color-scheme: light;
+  font-family: 'Archivo Variable', system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--ground);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 20rem;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+/* Wide, heavy headings, like the lettering on a machine nameplate. */
+h1,
+h2 {
+  font-stretch: 112%;
+  font-weight: 680;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 1.375rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--ink);
+}
+
+.button--primary {
+  border-color: var(--machine-green);
+  background: var(--machine-green);
+  color: #ffffff;
+}
+
+.button--primary:hover {
+  border-color: var(--machine-green-deep);
+  background: var(--machine-green-deep);
+}
+
+/* aria-disabled keeps the button focusable, so keyboard users do not lose their place. */
+.button[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--alarm);
+  background: #fdecea;
+  color: #7a1810;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
