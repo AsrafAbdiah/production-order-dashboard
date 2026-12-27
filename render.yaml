@@ -1,0 +1,46 @@
+# Hosts the live demo on Render: https://render.com/docs/blueprint-spec
+# Free services lose local files when they restart, so the demo starts again
+# with fresh sample orders. Real use needs a hosted database.
+services:
+  - type: web
+    name: production-orders-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: CORS_ORIGIN
+        fromService:
+          name: production-orders
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: production-orders
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && VITE_API_URL="$API_URL/api" npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_SHOW_DEMO_LOGIN
+        value: "true"
+      - key: API_URL
+        fromService:
+          name: production-orders-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
