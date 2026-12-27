@@ -8,17 +8,38 @@ const toOrder = (row) => ({
   updatedAt: row.updated_at,
 });
 
+/** Matches part of a product name, or an order ID typed as "12" or "PO-0012". */
+function applySearch(query, search) {
+  if (!search) return;
+  const literalText = search.replace(/[\\%_]/g, '\\$&'); // % and _ are wildcards in LIKE.
+  const orderId = search.match(/^(?:po-)?0*(\d{1,9})$/i)?.[1];
+
+  query.where((match) => {
+    match.whereRaw("lower(product_name) LIKE lower(?) ESCAPE '\\'", [`%${literalText}%`]);
+    if (orderId) match.orWhere({ id: Number(orderId) });
+  });
+}
+
 /** The only module that knows how orders are stored. */
 function createOrderRepository(db) {
   return {
-    async findPage({ status, limit, offset }) {
-      const matching = db('orders').where(status ? { status } : {});
+    /** Earliest due date first, with completed orders after all open ones. */
+    async findPage({ status, search, limit, offset }) {
+      const query = db('orders').limit(limit).offset(offset);
+      applySearch(query, search);
 
-      const [rows, [{ total }]] = await Promise.all([
-        matching.clone().orderBy(['due_date', 'id']).limit(limit).offset(offset),
-        matching.clone().count({ total: '*' }),
-      ]);
-      return { orders: rows.map(toOrder), total: Number(total) };
+      // Each sort is written to match an index. See the migrations.
+      if (status) query.where({ status }).orderBy(['due_date', 'id']);
+      else query.orderByRaw("(status = 'Completed'), due_date, id");
+
+      return (await query).map(toOrder);
+    },
+
+    /** Counts matching orders by status, e.g. { Pending: 4 }. Statuses without orders are absent. */
+    async countByStatus({ search }) {
+      const query = db('orders').select('status').count({ count: '*' }).groupBy('status');
+      applySearch(query, search);
+      return Object.fromEntries((await query).map((row) => [row.status, Number(row.count)]));
     },
 
     async findById(id) {

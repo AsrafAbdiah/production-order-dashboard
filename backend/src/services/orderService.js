@@ -16,15 +16,21 @@ const present = (order) => ({
 /** Business rules for orders. Knows nothing about HTTP or SQL. */
 function createOrderService(orderRepository) {
   return {
-    async listOrders({ page, limit, status }) {
-      const { orders, total } = await orderRepository.findPage({
-        status,
-        limit,
-        offset: (page - 1) * limit,
-      });
+    async listOrders({ page, limit, status, search }) {
+      const [orders, counts] = await Promise.all([
+        orderRepository.findPage({ status, search, limit, offset: (page - 1) * limit }),
+        orderRepository.countByStatus({ search }),
+      ]);
+      const statusCounts = Object.fromEntries(
+        Object.values(ORDER_STATUS).map((name) => [name, counts[name] ?? 0]),
+      );
+      const total = status
+        ? statusCounts[status]
+        : Object.values(statusCounts).reduce((sum, count) => sum + count, 0);
+
       return {
         data: orders.map(present),
-        meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+        meta: { page, limit, total, totalPages: Math.ceil(total / limit), statusCounts },
       };
     },
 

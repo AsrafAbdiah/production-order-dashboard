@@ -21,6 +21,7 @@ const PAGE_SIZE = 20;
 const QUERIES = {
   'First page': `limit=${PAGE_SIZE}`,
   'First page, Pending only': `limit=${PAGE_SIZE}&status=Pending`,
+  Search: `limit=${PAGE_SIZE}&search=part 4242`,
   'Last page': `limit=${PAGE_SIZE}&page=${ORDER_COUNT / PAGE_SIZE}`,
 };
 
@@ -77,7 +78,7 @@ async function main() {
     const headers = { Authorization: `Bearer ${issueToken({ id: 1, username: 'benchmark' })}` };
 
     const withIndexes = await measureAll(baseUrl, headers);
-    await db.raw('DROP INDEX orders_due_date_idx');
+    await db.raw('DROP INDEX orders_open_first_idx');
     await db.raw('DROP INDEX orders_status_due_date_idx');
     const withoutIndexes = await measureAll(baseUrl, headers);
 
