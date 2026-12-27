@@ -8,7 +8,7 @@ A small ERP module where manufacturing managers view, create and update producti
 
 ## Why it matters
 
-Factory managers can lose hours to small jobs that need no expertise: asking around to find out where an order is, typing the same details into several spreadsheets, and comparing dates and quantities to decide what to make next. Problems also surface late, sometimes only when a customer complains. This dashboard keeps every order in one shared place, shows its status, marks late orders in red and scores each open order by urgency and size, so managers can see at a glance what needs attention. That is a first step towards SuDu AI's goal of automating 80% of routine operations, because software can only take over work that is recorded in one place and in a consistent way. From here, confirmed sales could become production orders without retyping, machines could report their own progress, and the system could suggest what to make next and warn the right person before an order is late. People would keep the decisions that need judgement: choosing between two urgent customers, confirming that an order is really finished, and handling breakdowns or special requests.
+Factory managers lose time asking where orders are, updating spreadsheets and deciding what is urgent. This dashboard puts every order in one place, shows what is late and scores what needs attention first. That is a first step towards SuDu AI's goal of automating 80% of routine operations: once the work is recorded in one place, the system could start creating orders from sales, updating their status and warning about delays by itself. People would keep the decisions that need judgement, such as choosing between two urgent customers or handling a breakdown.
 
 ## Run it locally
 
@@ -276,7 +276,7 @@ A few tests guard against problems that are easy to miss: two updates at the sam
 
 ## AI Usage Log
 
-I built this with **Claude Code** (model: Claude Opus 5.6). Claude wrote the code, the tests and this README. I chose the scope, the optional features and the design direction, and approved the plan before any code was written.
+I built this with **Claude Code** (model: Claude Opus 5.6). Claude wrote the code, the tests and this README. I chose the scope, the optional features and the design direction, approved the plan before any code was written, and reviewed the result.
 
 The prompts in each step are tidied: spelling is corrected, and short replies to Claude's questions are written out in full. My exact words are under [Original prompts](#original-prompts), and [docs/ai-transcript.md](docs/ai-transcript.md) shows them with Claude's replies. The code from each step is in the Git history, where commits written by Claude carry a `Co-Authored-By: Claude` line.
 
@@ -284,9 +284,9 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 **Prompts**
 
-> I got an assessment from a job I applied for. Can you help me with it? Or would you like to see the task first, and tell me whether to do it myself or with your help?
+> Hello! I got an assessment for a job I applied for. Can you help me with it? Or do you want to see the task first, and tell me if I should do it myself or with your help?
 
-> Here is the pre-interview task. *(with six screenshots of the document)*
+> Here's the pre-interview task. *(with six screenshots of the document)*
 
 **Output:** a review of the task, questions about scope, and a [written plan](docs/ai-transcript.md#prompt-2) covering the technology, structure, API behaviour and build order.
 
@@ -296,7 +296,7 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 **Prompt**
 
-> Build the priority score and login.
+> Yes, go ahead and build the priority score and login.
 
 **Output:** the scoring function, JWT login, password hashing, a limit on failed logins, production safety checks and tests. Claude also pointed out that a late order could score lower than one that was not late, which step 6 fixes.
 
@@ -306,7 +306,7 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 **Prompt**
 
-> Start the frontend.
+> Okay, let's start the frontend.
 
 **Output:** the Vue components, Pinia stores, API client, styles and tests. Claude then used the dashboard in a browser and fixed what it found: an unclear message when two people change the same order, misaligned values on phones, and a cramped table on medium screens.
 
@@ -316,15 +316,17 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 **Prompts**
 
-> Write the README.
+> Now write the README.
 
-> Help me with the parts of the README that I need to write.
+> Let's do my parts of the README.
 
-> Fix the README, especially my prompts.
+> Can you fix the README? Especially my prompts, they need some fixing, haha.
+
+> I'd like to change a few things: make the prompts sound natural, simplify the list of originals, describe my part properly and shorten "Why it matters".
 
 **Output:** this README, the benchmark script and the exported conversation. Following the README from a fresh clone showed that the backend failed to install on computers without Python, which Claude then fixed.
 
-**How I used it:** for [Why it matters](#why-it-matters), Claude asked what wastes managers' time today, what the system should take over next and what people should still decide. It suggested points for each question, I chose all of them, and Claude wrote the paragraph. I then asked for this log to be made clearer.
+**How I used it:** for [Why it matters](#why-it-matters), Claude asked what wastes managers' time today, what the system should take over next and what people should still decide. It suggested points for each question, I chose all of them, and Claude wrote the paragraph. I then asked for a shorter paragraph and a clearer log, and told Claude what my own part had been.
 
 ### 5. Interface improvements
 
@@ -334,9 +336,9 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 > Can you fix and improve the UI/UX?
 
-> I want changes to the overall look, the layout, the orders table, and the login and order forms. Make it dense and data-heavy.
+> I'd like some changes to the overall look, the layout, the orders table, and the login and order forms. Make it dense and data-heavy.
 
-> Add the 28 new sample orders to my local data.
+> Yes, add the 28 new sample orders to my local data.
 
 **Output:** first, open orders at the top of the list, search, counts on the filters, messages that stay in view and a one-click demo login. Then a full redesign: a compact table with more columns, a strip of totals with a new API endpoint behind it, restyled login and order windows, and more sample orders. Browser checks led to fixes for a table that was too wide on small laptops and misaligned values on phones.
 
@@ -346,13 +348,13 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 **Prompts**
 
-> I want to fix the late-order score myself, with your guidance.
+> I'd like to fix the late-order score myself, with your guidance.
 
 > I need a hint.
 
 > I'm still stuck.
 
-> Write it for me.
+> Can you write it for me?
 
 **Output:** Claude explained two possible rules and recommended giving every late order 100 points. It gave me a code template with blanks, then filled in the blanks when I asked, added a test for orders due today, and checked that the tests fail if the rule is wrong.
 
@@ -360,33 +362,34 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 ### My own changes
 
-I did not write any of the final code by hand. My part was choosing the scope, the optional features, the design direction and which problems to fix.
+I did not write any of the final code by hand. My part was to:
+
+- choose the scope, the optional features, the design direction and which problems to fix
+- use the dashboard in the browser and ask for changes
+- run the tests
+- read the code and this README
 
 ### Original prompts
 
 <details>
 <summary>Show my prompts exactly as I sent them, in order</summary>
 
-| Step | Exact prompt | Sent in reply to |
-|---|---|---|
-| 1 | hello bro, i got an assesmwnt from a job that i applied can u help me with the assesment, or u wanna see the task so u can review it wether to let me do it or u can help me with it? | |
-| 1 | here the pre task interview | |
-| 2 | Build it | "Ready for me to build the priority score and login?" |
-| 3 | Start the frontend | |
-| 4 | Write the README | |
-| 5 | can u provide me the credential for login | |
-| 5 | can u fix and enhance the UI/UX | |
-| 5 | I want changes | "Does the new design feel right to you?" |
-| 5 | Overall look, Layout, Orders table, Login or order form | "What do you want to change in the dashboard?" |
-| 5 | Dense and data-heavy | "Which overall style is closest to what you have in mind?" |
-| 5 | Add them | "Add the 28 new sample orders to your local data?" |
-| 4 | My README parts | "What do you want to do next?" |
-| 6 | Change the late-order score | "What do you want to do there?", about the section "My own changes" |
-| 6 | I need a hint | "Have you made the late-order change?" |
-| 6 | Still stuck | "How did the late-order edit go?" |
-| 6 | Write it for me | "How do you want to finish the late-order change?" |
-| 4 | can u fix the readme especially in our prompt, the prompt need fixing though haha | |
+1. hello bro, i got an assesmwnt from a job that i applied can u help me with the assesment, or u wanna see the task so u can review it wether to let me do it or u can help me with it?
+2. here the pre task interview
+3. Build it
+4. Start the frontend
+5. Write the README
+6. can u provide me the credential for login
+7. can u fix and enhance the UI/UX
+8. I want changes
+9. Add them
+10. My README parts
+11. I need a hint
+12. Still stuck
+13. Write it for me
+14. can u fix the readme especially in our prompt, the prompt need fixing though haha
+15. Change something
 
-The answers to Claude's other multiple-choice questions are in the [transcript](docs/ai-transcript.md).
+I also answered some multiple-choice questions, such as which design style I wanted. Those answers are in the [transcript](docs/ai-transcript.md).
 
 </details>
