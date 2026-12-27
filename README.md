@@ -8,9 +8,7 @@ A small ERP module where manufacturing managers view, create and update producti
 
 ## Why it matters
 
-<!-- TODO before submitting: one paragraph, in your own words, for non-technical readers. -->
-
-> **TODO:** Explain how this feature supports SuDu AI's goal of automating 80% of routine operations.
+Factory managers can lose hours to small jobs that need no expertise: asking around to find out where an order is, typing the same details into several spreadsheets, and comparing dates and quantities to decide what to make next. Problems also surface late, sometimes only when a customer complains. This dashboard keeps every order in one shared place, shows its status, marks late orders in red and scores each open order by urgency and size, so managers can see at a glance what needs attention. That is a first step towards SuDu AI's goal of automating 80% of routine operations, because software can only take over work that is recorded in one place and in a consistent way. From here, confirmed sales could become production orders without retyping, machines could report their own progress, and the system could suggest what to make next and warn the right person before an order is late. People would keep the decisions that need judgement: choosing between two urgent customers, confirming that an order is really finished, and handling breakdowns or special requests.
 
 ## Run it locally
 
@@ -326,7 +324,7 @@ My prompts below are word for word. The longer replies are in [docs/ai-transcrip
 
 **Output:** this README, the benchmark script and the exported conversation. Following the README from a fresh clone showed that the backend failed to install on computers without Python, which Claude then fixed.
 
-**How I used it:** <!-- TODO before submitting: describe your edits. --> **TODO**
+**How I used it:** accepted as generated, except for "Why it matters", which is described in step 7.
 
 ### 5. Interface improvements
 
@@ -342,15 +340,31 @@ My prompts below are word for word. The longer replies are in [docs/ai-transcrip
 
 ### 6. Dense, ERP-style redesign
 
-**Prompt**
+**Prompts**
 
 > I want changes
 
 *(answering "Does the new design feel right to you?" Claude then asked what to change. I chose the overall look, the layout, the orders table, and the login and order forms, and picked the style "Dense and data-heavy".)*
 
+> Add them
+
+*(answering "Add the 28 new sample orders to your local data?")*
+
 **Output:** a compact table with more columns and 25 orders per page, a strip of totals with a new API endpoint behind it, restyled login and order windows, and more sample orders. Checking it in a browser led to fixes for a table that was too wide on small laptops and misaligned values on phones.
 
-**How I used it:** <!-- TODO before submitting: describe your edits. --> **TODO**
+**How I used it:** accepted as generated.
+
+### 7. "Why it matters" paragraph
+
+**Prompt**
+
+> My README parts
+
+*(answering "What do you want to do next?" Claude then asked what wastes managers' time today, what the system should take over next, and what people should still decide. It suggested points for each question, and I chose all of them.)*
+
+**Output:** the paragraph under [Why it matters](#why-it-matters), and updates to this log.
+
+**How I used it:** the paragraph is Claude's wording of the points I chose.
 
 ### My own changes
 
