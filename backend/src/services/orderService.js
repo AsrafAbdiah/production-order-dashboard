@@ -36,6 +36,10 @@ function createOrderService(orderRepository) {
       const order = await orderRepository.findById(id);
       if (!order) throw new NotFoundError(`Order ${id} does not exist.`);
 
+      // Usually someone else made the same change a moment earlier.
+      if (order.status === nextStatus) {
+        throw new ConflictError(`This order is already ${nextStatus}.`);
+      }
       if (!canTransition(order.status, nextStatus)) {
         throw new ConflictError(`An order cannot go from ${order.status} to ${nextStatus}.`);
       }

@@ -40,6 +40,13 @@ describe('PATCH /api/orders/:id', () => {
     expect((await db('orders').first()).status).toBe(from);
   });
 
+  test('explains when the order already has that status', async () => {
+    const id = await createOrderWithStatus('In Progress');
+    const res = await setStatus(id, 'In Progress');
+    expect(res.status).toBe(409);
+    expect(res.body.error.message).toBe('This order is already In Progress.');
+  });
+
   test('tells the client which statuses may come next', async () => {
     const id = await createOrderWithStatus('Pending');
     const res = await setStatus(id, 'In Progress');
