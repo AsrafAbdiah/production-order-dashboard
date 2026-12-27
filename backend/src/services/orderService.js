@@ -1,8 +1,17 @@
 const { ConflictError, NotFoundError } = require('../errors/AppError');
+const { today } = require('../dates');
 const { ORDER_STATUS, NEXT_STATUSES, canTransition } = require('./orderStatus');
+const { calculatePriorityScore } = require('./priorityScore');
 
-/** Tells the client which status changes are allowed, so the rules live only here. */
-const present = (order) => ({ ...order, nextStatuses: NEXT_STATUSES[order.status] });
+/**
+ * Adds the values the client needs but the database does not store. The score
+ * changes every day, and sending nextStatuses keeps the status rules in one place.
+ */
+const present = (order) => ({
+  ...order,
+  priorityScore: calculatePriorityScore(order, today()),
+  nextStatuses: NEXT_STATUSES[order.status],
+});
 
 /** Business rules for orders. Knows nothing about HTTP or SQL. */
 function createOrderService(orderRepository) {

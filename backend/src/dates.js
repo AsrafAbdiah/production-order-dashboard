@@ -25,4 +25,10 @@ function addDays(isoDate, days) {
   return date.toISOString().slice(0, 10);
 }
 
-module.exports = { toIsoDate, today, addDays };
+/** Whole days from one YYYY-MM-DD date to another. Negative when `to` is earlier. */
+function daysBetween(from, to) {
+  const millisecondsPerDay = 24 * 60 * 60 * 1000;
+  return (Date.parse(to) - Date.parse(from)) / millisecondsPerDay;
+}
+
+module.exports = { toIsoDate, today, addDays, daysBetween };
