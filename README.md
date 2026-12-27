@@ -2,7 +2,7 @@
 
 A small ERP module where manufacturing managers view, create and update production orders. It has a Vue 3 dashboard, a Node.js REST API and a SQLite database.
 
-![The dashboard, listing production orders with their status, due date and priority](docs/dashboard.jpg)
+![The dashboard, with totals for open orders above a dense table of orders, their status, due date and priority](docs/dashboard.jpg)
 
 **Contents:** [Why it matters](#why-it-matters) · [Run it locally](#run-it-locally) · [API](#api) · [Architecture](#architecture) · [Technical choices](#technical-choices) · [Scalability](#scalability) · [Testing](#testing) · [Assumptions](#assumptions) · [Known limitations](#known-limitations) · [AI Usage Log](#ai-usage-log)
 
@@ -48,7 +48,7 @@ To start again with fresh sample data, stop the API, delete `backend/data` and s
 |---|---|---|
 | `npm test` | either | Runs the tests |
 | `npm run dev` | `backend` | Runs the API and restarts it when code changes |
-| `npm run benchmark` | `backend` | Measures the order list with 100,000 orders |
+| `npm run benchmark` | `backend` | Measures the dashboard's requests with 100,000 orders |
 | `npm run build` | `frontend` | Builds the dashboard for production |
 
 ### Settings
@@ -68,6 +68,7 @@ Production builds of the dashboard hide the one-click demo login unless `VITE_SH
 |---|---|---|
 | `POST /api/auth/login` | Exchange a username and password for a token | 200 |
 | `GET /api/orders` | List orders: open ones first, then by due date | 200 |
+| `GET /api/orders/summary` | Totals for open orders: how many, late, due within 7 days, and units | 200 |
 | `POST /api/orders` | Create an order | 201 |
 | `PATCH /api/orders/:id` | Change an order's status | 200 |
 | `GET /api/health` | Check that the API is running | 200 |
@@ -194,10 +195,13 @@ Completed orders have no score. The logic is one small function, [priorityScore.
 
 | Request | With indexes | Without |
 |---|---|---|
-| First page | 7 ms | 29 ms |
-| First page, Pending only | 7 ms | 26 ms |
-| Last page (5,000) | 9 ms | 119 ms |
+| First page | 7 ms | 30 ms |
+| First page, Pending only | 7 ms | 27 ms |
+| Last page (4,000) | 9 ms | 121 ms |
+| Totals for open orders | 17 ms | 21 ms |
 | Search by product name | 65 ms | 27 ms |
+
+The totals add up every open order, so they grow with the amount of open work. They would be the first thing to cache.
 
 Search is the weak spot. It looks for text anywhere in a name, so it has to read every order, and following an index only adds work. That is fine at this size, and the PostgreSQL step below fixes it for larger ones.
 
@@ -241,7 +245,7 @@ The aim is to test behaviour through the same entry points that users have, and 
 
 | Level | Tools | What it covers |
 |---|---|---|
-| **API tests** (most of them) | Jest, Supertest | Real HTTP requests through every layer to an in-memory SQLite database: creation, validation, search, paging, status rules, login and errors |
+| **API tests** (most of them) | Jest, Supertest | Real HTTP requests through every layer to an in-memory SQLite database: creation, validation, search, paging, totals, status rules, login and errors |
 | **Unit tests** | Jest, Vitest | Logic with many edge cases: the priority score, dates and production settings |
 | **Dashboard tests** | Vitest, Vue Test Utils | The real components, stores and API client. Only the network is faked |
 
@@ -258,11 +262,14 @@ A few tests guard against problems that are easy to miss: two updates at the sam
 - **"Today"** follows the factory's timezone, set to Singapore by default. Servers usually run in UTC, where it can still be the day before.
 - **Quantity** is a whole number of units, up to 1,000,000.
 - **Order of the list:** managers care most about open work, so completed orders come last.
+- **"Due in 7 days"** counts open orders due from today to seven days from now. Late orders are counted separately.
+- **Screen size:** managers mostly work at a desk, so large screens show dense rows. Phones and tablets get larger cards and buttons.
 - **Priority weights** (60/40, 30 days, 5,000 units) are starting points to agree with real managers.
 
 ## Known limitations
 
 - **A small late order can score lower than a large order that is not late yet**, because lateness does not add points beyond the 60 for urgency.
+- **"Due In" uses the viewer's date**, while the totals and priority use the factory's. For someone in a distant timezone, they can differ by a day.
 - **A token cannot be cancelled early.** It expires after one hour.
 - **The token is kept in `sessionStorage`**, which a malicious script on the page could read. A real product should use an `httpOnly` cookie.
 - **There is no record of who changed what.** An ERP system would need an audit log.
@@ -330,6 +337,18 @@ My prompts below are word for word. The longer replies are in [docs/ai-transcrip
 > can u fix and enhance the UI/UX
 
 **Output:** Claude used the dashboard as a manager would and listed what got in the way. It then put open orders first and added search, counts on the filters, messages that stay in view, clearer buttons and a one-click demo login.
+
+**How I used it:** I reviewed the result and asked for a different style, which became step 6.
+
+### 6. Dense, ERP-style redesign
+
+**Prompt**
+
+> I want changes
+
+*(answering "Does the new design feel right to you?" Claude then asked what to change. I chose the overall look, the layout, the orders table, and the login and order forms, and picked the style "Dense and data-heavy".)*
+
+**Output:** a compact table with more columns and 25 orders per page, a strip of totals with a new API endpoint behind it, restyled login and order windows, and more sample orders. Checking it in a browser led to fixes for a table that was too wide on small laptops and misaligned values on phones.
 
 **How I used it:** <!-- TODO before submitting: describe your edits. --> **TODO**
 
