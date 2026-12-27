@@ -14,7 +14,7 @@ A small ERP module where manufacturing managers view, create and update producti
 
 ## Run it locally
 
-You need [Node.js](https://nodejs.org) 22.12 or newer. There is no database to install and nothing to configure.
+You need [Node.js](https://nodejs.org) 22.12 or newer. There is no database to install and nothing to configure. `npm ci` may mention audit issues, which are explained under [Known limitations](#known-limitations).
 
 **1. Start the API** in one terminal:
 
@@ -236,7 +236,7 @@ The aim is to test behaviour through the same entry points that users have, and 
 
 A few tests guard against problems that are easy to miss: two updates at the same moment, a slow response arriving after a newer one, expired or forged tokens, and errors that leak internal details.
 
-**Not automated:** the whole system running together. That was checked by hand in a browser, including keyboard use and phone, tablet and desktop widths. Next I would add a few Playwright tests for the main flow and run everything on each pull request.
+**Not automated:** the whole system running together. That was checked manually in a browser, including keyboard use and phone, tablet and desktop widths. Next I would add a few Playwright tests for the main flow and run everything on each pull request.
 
 ## Assumptions
 
@@ -256,7 +256,7 @@ A few tests guard against problems that are easy to miss: two updates at the sam
 - **The token is kept in `sessionStorage`**, which a malicious script on the page could read. A real product should use an `httpOnly` cookie.
 - **There is no record of who changed what.** An ERP system would need an audit log.
 - **Accessibility was checked by keyboard, markup and contrast**, but not with a screen reader.
-- **`npm audit` reports moderate issues in the frontend's test tools.** They are not part of the built dashboard.
+- **`npm audit` reports moderate issues in the test tools of both apps.** `npm audit --omit=dev`, which checks only what runs in production, finds none.
 
 ## AI Usage Log
 
@@ -306,7 +306,7 @@ My prompts below are word for word. The longer replies are in [docs/ai-transcrip
 
 > Write the README
 
-**Output:** this README, the benchmark script and the exported conversation.
+**Output:** this README, the benchmark script and the exported conversation. Following the README from a fresh clone showed that the backend failed to install on computers without Python, which Claude then fixed.
 
 **How I used it:** <!-- TODO before submitting: describe your edits. --> **TODO**
 
