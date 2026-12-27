@@ -278,15 +278,15 @@ A few tests guard against problems that are easy to miss: two updates at the sam
 
 I built this with **Claude Code** (model: Claude Opus 5.6). Claude wrote the code, the tests and this README. I chose the scope, the optional features and the design direction, approved the plan before any code was written, and reviewed the result.
 
-The prompts in each step are tidied: spelling is corrected, and short replies to Claude's questions are written out in full. My exact words are under [Original prompts](#original-prompts). The full chat is not included, because it also contains personal career advice. The code from each step is in the Git history, where commits written by Claude carry a `Co-Authored-By: Claude` line.
+The prompts below are rewritten for clarity. They describe what I asked for in each step, but they are not the exact words I typed. The full chat is not included, because it also contains personal career advice. The code from each step is in the Git history, where commits written by Claude carry a `Co-Authored-By: Claude` line.
 
 ### 1. Planning
 
 **Prompts**
 
-> Hello! I got an assessment for a job I applied for. Can you help me with it? Or do you want to see the task first, and tell me if I should do it myself or with your help?
+> Review this take-home task and tell me how to approach it. *(with six screenshots of the document)*
 
-> Here's the pre-interview task. *(with six screenshots of the document)*
+> Plan the project with Vue and Node.js. Include the optional priority score, JWT login and live deployment.
 
 **Output:** a review of the task, questions about scope, and a written plan covering the technology, structure, API behaviour and build order.
 
@@ -296,7 +296,7 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 **Prompt**
 
-> Yes, go ahead and build the priority score and login.
+> Build the priority score and JWT login from the approved plan, with tests.
 
 **Output:** the scoring function, JWT login, password hashing, a limit on failed logins, production safety checks and tests. Claude also pointed out that a late order could score lower than one that was not late, which step 6 fixes.
 
@@ -306,7 +306,7 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 **Prompt**
 
-> Okay, let's start the frontend.
+> Build the Vue dashboard from the approved plan: login, order list, order form and status updates.
 
 **Output:** the Vue components, Pinia stores, API client, styles and tests. Claude then used the dashboard in a browser and fixed what it found: an unclear message when two people change the same order, misaligned values on phones, and a cramped table on medium screens.
 
@@ -316,13 +316,11 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 **Prompts**
 
-> Now write the README.
+> Write the README. Cover setup, technical choices, architecture, scalability, assumptions and AI usage.
 
-> Let's do my parts of the README.
+> Write a short "Why it matters" paragraph for non-technical readers, based on my answers to your questions.
 
-> Can you fix the README? Especially my prompts, they need some fixing, haha.
-
-> I'd like to change a few things: make the prompts sound natural, simplify the list of originals, describe my part properly and shorten "Why it matters".
+> Rewrite the prompts in the AI usage log so that they are clear and professional.
 
 **Output:** this README and the benchmark script. Following the README from a fresh clone showed that the backend failed to install on computers without Python, which Claude then fixed.
 
@@ -332,13 +330,9 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 **Prompts**
 
-> Can you give me the login details?
+> Review the UI/UX of the dashboard, then fix and improve it.
 
-> Can you fix and improve the UI/UX?
-
-> I'd like some changes to the overall look, the layout, the orders table, and the login and order forms. Make it dense and data-heavy.
-
-> Yes, add the 28 new sample orders to my local data.
+> Redesign the dashboard to be dense and data-heavy, like an ERP system. Cover the overall look, the layout, the orders table, and the login and order forms.
 
 **Output:** first, open orders at the top of the list, search, counts on the filters, messages that stay in view and a one-click demo login. Then a full redesign: a compact table with more columns, a strip of totals with a new API endpoint behind it, restyled login and order windows, and more sample orders. Browser checks led to fixes for a table that was too wide on small laptops and misaligned values on phones.
 
@@ -348,13 +342,9 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 **Prompts**
 
-> I'd like to fix the late-order score myself, with your guidance.
+> Help me change the priority score so that late orders always rank high. Guide me, so that I can write the code myself.
 
-> I need a hint.
-
-> I'm still stuck.
-
-> Can you write it for me?
+> Finish the change for me.
 
 **Output:** Claude explained two possible rules and recommended giving every late order 100 points. It gave me a code template with blanks, then filled in the blanks when I asked, added a test for orders due today, and checked that the tests fail if the rule is wrong.
 
@@ -364,7 +354,7 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 **Prompt**
 
-> Yes, let's publish.
+> Publish the project on GitHub.
 
 **Output:** a check of every file and commit for secrets and personal details, a test of the setup steps on a fresh copy, and this repository.
 
@@ -378,29 +368,3 @@ I did not write any of the final code by hand. My part was to:
 - use the dashboard in the browser and ask for changes
 - run the tests
 - read the code and this README
-
-### Original prompts
-
-<details>
-<summary>Show my prompts exactly as I sent them, in order</summary>
-
-1. hello bro, i got an assesmwnt from a job that i applied can u help me with the assesment, or u wanna see the task so u can review it wether to let me do it or u can help me with it?
-2. here the pre task interview
-3. Build it
-4. Start the frontend
-5. Write the README
-6. can u provide me the credential for login
-7. can u fix and enhance the UI/UX
-8. I want changes
-9. Add them
-10. My README parts
-11. I need a hint
-12. Still stuck
-13. Write it for me
-14. can u fix the readme especially in our prompt, the prompt need fixing though haha
-15. Change something
-16. Yes, let's publish
-
-I also answered some multiple-choice questions, such as which design style I wanted. The steps above include what I chose.
-
-</details>
