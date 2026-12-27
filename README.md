@@ -278,7 +278,7 @@ A few tests guard against problems that are easy to miss: two updates at the sam
 
 I built this with **Claude Code** (model: Claude Opus 5.6). Claude wrote the code, the tests and this README. I chose the scope, the optional features and the design direction, approved the plan before any code was written, and reviewed the result.
 
-The prompts in each step are tidied: spelling is corrected, and short replies to Claude's questions are written out in full. My exact words are under [Original prompts](#original-prompts), and [docs/ai-transcript.md](docs/ai-transcript.md) shows them with Claude's replies. The code from each step is in the Git history, where commits written by Claude carry a `Co-Authored-By: Claude` line.
+The prompts in each step are tidied: spelling is corrected, and short replies to Claude's questions are written out in full. My exact words are under [Original prompts](#original-prompts). The full chat is not included, because it also contains personal career advice. The code from each step is in the Git history, where commits written by Claude carry a `Co-Authored-By: Claude` line.
 
 ### 1. Planning
 
@@ -288,7 +288,7 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 > Here's the pre-interview task. *(with six screenshots of the document)*
 
-**Output:** a review of the task, questions about scope, and a [written plan](docs/ai-transcript.md#prompt-2) covering the technology, structure, API behaviour and build order.
+**Output:** a review of the task, questions about scope, and a written plan covering the technology, structure, API behaviour and build order.
 
 **How I used it:** I answered Claude's questions, chose to include the priority score, JWT login and deployment, and approved the plan without changes. Claude then built the orders API from it: the database, three endpoints, validation, status rules and tests.
 
@@ -324,7 +324,7 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 > I'd like to change a few things: make the prompts sound natural, simplify the list of originals, describe my part properly and shorten "Why it matters".
 
-**Output:** this README, the benchmark script and the exported conversation. Following the README from a fresh clone showed that the backend failed to install on computers without Python, which Claude then fixed.
+**Output:** this README and the benchmark script. Following the README from a fresh clone showed that the backend failed to install on computers without Python, which Claude then fixed.
 
 **How I used it:** for [Why it matters](#why-it-matters), Claude asked what wastes managers' time today, what the system should take over next and what people should still decide. It suggested points for each question, I chose all of them, and Claude wrote the paragraph. I then asked for a shorter paragraph and a clearer log, and told Claude what my own part had been.
 
@@ -360,6 +360,16 @@ The prompts in each step are tidied: spelling is corrected, and short replies to
 
 **How I used it:** I decided to fix this problem and put the template in place. Claude wrote the final code.
 
+### 7. Publishing
+
+**Prompt**
+
+> Yes, let's publish.
+
+**Output:** a check of every file and commit for secrets and personal details, a test of the setup steps on a fresh copy, and this repository.
+
+**How I used it:** I decided what to publish and approved it before the upload.
+
 ### My own changes
 
 I did not write any of the final code by hand. My part was to:
@@ -389,7 +399,8 @@ I did not write any of the final code by hand. My part was to:
 13. Write it for me
 14. can u fix the readme especially in our prompt, the prompt need fixing though haha
 15. Change something
+16. Yes, let's publish
 
-I also answered some multiple-choice questions, such as which design style I wanted. Those answers are in the [transcript](docs/ai-transcript.md).
+I also answered some multiple-choice questions, such as which design style I wanted. The steps above include what I chose.
 
 </details>
