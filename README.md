@@ -34,7 +34,7 @@ npm ci
 npm run dev
 ```
 
-**3. Open http://localhost:5173** and log in with the demo account:
+**3. Open http://localhost:5173** and choose **Log in with the demo account**, or type its details:
 
 | Username | Password |
 |---|---|
@@ -58,19 +58,27 @@ Every setting has a local default. To change one, copy [backend/.env.example](ba
 With `NODE_ENV=production`, two things change:
 
 - The API refuses to start without a `JWT_SECRET` of at least 32 characters.
-- The sample data and public demo login are off unless `SEED_DEMO_DATA=true`.
+- The sample data and public demo account are off unless `SEED_DEMO_DATA=true`.
+
+Production builds of the dashboard hide the one-click demo login unless `VITE_SHOW_DEMO_LOGIN=true`.
 
 ## API
 
 | Method and path | Purpose | Success |
 |---|---|---|
 | `POST /api/auth/login` | Exchange a username and password for a token | 200 |
-| `GET /api/orders` | List orders, earliest due date first | 200 |
+| `GET /api/orders` | List orders: open ones first, then by due date | 200 |
 | `POST /api/orders` | Create an order | 201 |
 | `PATCH /api/orders/:id` | Change an order's status | 200 |
 | `GET /api/health` | Check that the API is running | 200 |
 
-The order endpoints need an `Authorization: Bearer <token>` header. The list accepts `page`, `limit` (20 by default, 100 at most) and `status`.
+The order endpoints need an `Authorization: Bearer <token>` header. The list accepts:
+
+- `page` and `limit` (20 by default, 100 at most)
+- `status`
+- `search`, which matches part of a product name or an order ID such as `12` or `PO-0012`
+
+Its response has the orders in `data`. The totals are in `meta`, including `statusCounts` for the numbers on the dashboard's filters.
 
 An order looks like this:
 
@@ -179,22 +187,25 @@ Completed orders have no score. The logic is one small function, [priorityScore.
 ### Already in place
 
 - **Paging:** a request can never return more than 100 orders.
-- **Indexes** that match both list queries: all orders by due date, and one status by due date.
+- **Indexes** that match both list queries: all orders with open ones first, and one status by due date.
 - **No sessions on the server:** any copy of the API can check a token, so several can run behind a load balancer once they share a database.
 
 `npm run benchmark` sends requests to the real API with 100,000 orders. Median times on a development laptop:
 
 | Request | With indexes | Without |
 |---|---|---|
-| First page | 3.2 ms | 9.5 ms |
-| First page, Pending only | 4.0 ms | 12.4 ms |
-| Last page (5,000) | 5.2 ms | 92.8 ms |
+| First page | 7 ms | 29 ms |
+| First page, Pending only | 7 ms | 26 ms |
+| Last page (5,000) | 9 ms | 119 ms |
+| Search by product name | 65 ms | 27 ms |
+
+Search is the weak spot. It looks for text anywhere in a name, so it has to read every order, and following an index only adds work. That is fine at this size, and the PostgreSQL step below fixes it for larger ones.
 
 These requests run one at a time, so they show query cost, not how many users the API can serve at once.
 
 ### What I would do next, in order
 
-1. **Move to PostgreSQL.** SQLite allows one writer at a time and lives on one machine. Queries are limited to the repositories and Knex supports both, but the migrations and tests should then run against PostgreSQL too.
+1. **Move to PostgreSQL.** SQLite allows one writer at a time and lives on one machine. Queries are limited to the repositories and Knex supports both, but the migrations and tests should then run against PostgreSQL too. Its trigram index would also make search fast.
 2. **Run several API copies behind a load balancer**, with the login limit moved from memory to Redis so that they share it.
 3. **Store the priority score.** Sorting by priority across pages needs it in the database, refreshed nightly and whenever an order changes.
 4. **Cache only if measurements call for it.** Order lists change often and are already fast. Reports and totals are better candidates.
@@ -230,7 +241,7 @@ The aim is to test behaviour through the same entry points that users have, and 
 
 | Level | Tools | What it covers |
 |---|---|---|
-| **API tests** (most of them) | Jest, Supertest | Real HTTP requests through every layer to an in-memory SQLite database: creation, validation, paging, status rules, login and errors |
+| **API tests** (most of them) | Jest, Supertest | Real HTTP requests through every layer to an in-memory SQLite database: creation, validation, search, paging, status rules, login and errors |
 | **Unit tests** | Jest, Vitest | Logic with many edge cases: the priority score, dates and production settings |
 | **Dashboard tests** | Vitest, Vue Test Utils | The real components, stores and API client. Only the network is faked |
 
@@ -246,11 +257,11 @@ A few tests guard against problems that are easy to miss: two updates at the sam
 - **Due dates** are calendar days without a time. A new order cannot be due in the past.
 - **"Today"** follows the factory's timezone, set to Singapore by default. Servers usually run in UTC, where it can still be the day before.
 - **Quantity** is a whole number of units, up to 1,000,000.
+- **Order of the list:** managers care most about open work, so completed orders come last.
 - **Priority weights** (60/40, 30 days, 5,000 units) are starting points to agree with real managers.
 
 ## Known limitations
 
-- **Completed orders are mixed into the list**, because it is sorted by due date. The status filter hides them.
 - **A small late order can score lower than a large order that is not late yet**, because lateness does not add points beyond the 60 for urgency.
 - **A token cannot be cancelled early.** It expires after one hour.
 - **The token is kept in `sessionStorage`**, which a malicious script on the page could read. A real product should use an `httpOnly` cookie.
@@ -307,6 +318,18 @@ My prompts below are word for word. The longer replies are in [docs/ai-transcrip
 > Write the README
 
 **Output:** this README, the benchmark script and the exported conversation. Following the README from a fresh clone showed that the backend failed to install on computers without Python, which Claude then fixed.
+
+**How I used it:** <!-- TODO before submitting: describe your edits. --> **TODO**
+
+### 5. Interface improvements
+
+**Prompts**
+
+> can u provide me the credential for login
+
+> can u fix and enhance the UI/UX
+
+**Output:** Claude used the dashboard as a manager would and listed what got in the way. It then put open orders first and added search, counts on the filters, messages that stay in view, clearer buttons and a one-click demo login.
 
 **How I used it:** <!-- TODO before submitting: describe your edits. --> **TODO**
 
