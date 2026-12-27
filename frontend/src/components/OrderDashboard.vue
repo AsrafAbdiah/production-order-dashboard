@@ -171,7 +171,7 @@ async function focusRowAt(position) {
       <p class="summary" aria-live="polite">{{ rangeText }}</p>
       <p v-if="orders.length" class="help">
         Priority runs from 0 to 100. It rises as the due date gets closer and with larger
-        quantities.
+        quantities. Late orders always get 100.
       </p>
       <PaginationNav
         v-if="meta.totalPages > 1"

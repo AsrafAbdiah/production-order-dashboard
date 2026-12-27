@@ -33,4 +33,12 @@ describe('priority score', () => {
   test('does not score completed orders', () => {
     expect(score({ status: 'Completed' })).toBeNull();
   });
+
+  test('gives a small late order the maximum', () => {
+    expect(score({ dueDate: '2026-12-31', quantity: 10 })).toBe(100);
+  });
+
+  test('does not treat an order due today as late', () => {
+    expect(score({ dueDate: TODAY, quantity: 10 })).toBe(60);
+  });
 });
