@@ -158,11 +158,11 @@ This is a simple stand-in for an AI feature. It uses fixed rules, not machine le
 ```
 score = 60% × urgency + 40% × size
 
-urgency   0 when due in 30 days or more, rising to full when due today or late
+urgency   0 when due in 30 days or more, rising to full when due today
 size      rises with quantity, reaching full at 5,000 units
 ```
 
-Completed orders have no score. The logic is one small function, [priorityScore.js](backend/src/services/priorityScore.js), so a trained model could replace it without changes elsewhere.
+A late order skips the formula and always scores 100, so nothing that is still on time can rank above it. Completed orders have no score. The logic is one small function, [priorityScore.js](backend/src/services/priorityScore.js), so a trained model could replace it without changes elsewhere.
 
 ## Technical choices
 
@@ -266,7 +266,7 @@ A few tests guard against problems that are easy to miss: two updates at the sam
 
 ## Known limitations
 
-- **A small late order can score lower than a large order that is not late yet**, because lateness does not add points beyond the 60 for urgency.
+- **All late orders score 100**, so the score does not show which one is worse. The list still puts the oldest due date first.
 - **"Due In" uses the viewer's date**, while the totals and priority use the factory's. For someone in a distant timezone, they can differ by a day.
 - **A token cannot be cancelled early.** It expires after one hour.
 - **The token is kept in `sessionStorage`**, which a malicious script on the page could read. A real product should use an `httpOnly` cookie.
@@ -302,7 +302,7 @@ My prompts below are word for word. The longer replies are in [docs/ai-transcrip
 
 *(answering "Ready for me to build the priority score and login?")*
 
-**Output:** the scoring function, JWT login, password hashing, a limit on failed logins, production safety checks and tests. Claude also pointed out that a late order can score lower than one that is not late.
+**Output:** the scoring function, JWT login, password hashing, a limit on failed logins, production safety checks and tests. Claude also pointed out that a late order could score lower than one that was not late, which step 8 fixes.
 
 **How I used it:** accepted as generated.
 
@@ -366,8 +366,22 @@ My prompts below are word for word. The longer replies are in [docs/ai-transcrip
 
 **How I used it:** the paragraph is Claude's wording of the points I chose.
 
+### 8. Late orders first
+
+**Prompts**
+
+> I need a hint
+
+> Still stuck
+
+> Write it for me
+
+*(I had chosen to fix the late-order score myself, with guidance from Claude.)*
+
+**Output:** Claude explained two possible rules and recommended giving every late order 100 points. It gave me a code template with blanks, then filled in the blanks when I asked, added a test for orders due today, and checked that the tests fail if the rule is wrong.
+
+**How I used it:** I decided to fix this problem and put the template in place. Claude wrote the final code.
+
 ### My own changes
 
-<!-- TODO before submitting: list real changes with commit links, or state that there were none. -->
-
-> **TODO:** List what I changed in the AI's output, and why.
+I did not write any of the final code by hand. My part was choosing the scope, the optional features, the design direction and which problems to fix.
