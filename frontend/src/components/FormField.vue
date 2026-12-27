@@ -29,20 +29,13 @@ const errorId = computed(() => `${id}-error`);
 <style scoped>
 .field {
   display: grid;
-  gap: 0.25rem;
+  grid-template-columns: 7.5rem 1fr;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
 }
 
 label {
   font-weight: 600;
-}
-
-input {
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--control-line);
-  border-radius: var(--radius);
-  background: var(--surface);
 }
 
 input[aria-invalid='true'] {
@@ -51,7 +44,17 @@ input[aria-invalid='true'] {
 }
 
 .error {
+  grid-column: 2;
   color: var(--alarm);
-  font-size: 0.9375rem;
+}
+
+@media (max-width: 30rem) {
+  .field {
+    grid-template-columns: 1fr;
+  }
+
+  .error {
+    grid-column: 1;
+  }
 }
 </style>

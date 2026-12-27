@@ -1,10 +1,17 @@
 <script setup>
-import { describeDueDate, formatDate, formatNumber, formatOrderId } from '../utils/format';
+import { computed } from 'vue';
+import {
+  describeDueDate,
+  formatDate,
+  formatDateTime,
+  formatNumber,
+  formatOrderId,
+} from '../utils/format';
 import PriorityMeter from './PriorityMeter.vue';
 import StatusActions from './StatusActions.vue';
 import StatusLabel from './StatusLabel.vue';
 
-defineProps({
+const props = defineProps({
   orders: { type: Array, required: true },
   updatingId: { type: Number, default: null },
   /** The order that was just created or updated, to point it out. */
@@ -12,11 +19,17 @@ defineProps({
 });
 defineEmits(['change-status']);
 
-const isOpen = (order) => order.status !== 'Completed';
+/** Completed orders have nothing left to be late for. */
+const rows = computed(() =>
+  props.orders.map((order) => ({
+    order,
+    due: order.status === 'Completed' ? null : describeDueDate(order.dueDate),
+  })),
+);
 </script>
 
 <!--
-  Narrow screens show each row as a card. Changing `display` can remove a table's
+  Smaller screens show each row as a card. Changing `display` can remove a table's
   meaning for screen readers, so the roles are written out.
 -->
 <template>
@@ -31,13 +44,15 @@ const isOpen = (order) => order.status !== 'Completed';
         <th role="columnheader" scope="col" class="number">Quantity</th>
         <th role="columnheader" scope="col">Status</th>
         <th role="columnheader" scope="col">Due Date</th>
+        <th role="columnheader" scope="col">Due In</th>
         <th role="columnheader" scope="col">Priority</th>
+        <th role="columnheader" scope="col" class="updated">Last Updated</th>
         <th role="columnheader" scope="col"><span class="visually-hidden">Actions</span></th>
       </tr>
     </thead>
     <tbody role="rowgroup">
       <tr
-        v-for="order in orders"
+        v-for="{ order, due } in rows"
         :id="`order-${order.id}`"
         :key="`${order.id} ${order.updatedAt}`"
         :class="{ changed: order.id === changedId }"
@@ -46,21 +61,20 @@ const isOpen = (order) => order.status !== 'Completed';
       >
         <td role="cell" class="id">{{ formatOrderId(order.id) }}</td>
         <th role="rowheader" scope="row" class="product">{{ order.productName }}</th>
-        <td role="cell" class="number" data-label="Quantity">{{ formatNumber(order.quantity) }}</td>
-        <td role="cell" data-label="Status"><StatusLabel :status="order.status" /></td>
-        <td role="cell" data-label="Due date">
-          <span class="due">
-            <span class="date">{{ formatDate(order.dueDate) }}</span>
-            <span
-              v-if="isOpen(order)"
-              class="relative"
-              :class="{ late: describeDueDate(order.dueDate).isLate }"
-            >
-              {{ describeDueDate(order.dueDate).text }}
-            </span>
-          </span>
+        <td role="cell" class="number quantity" data-label="Quantity">
+          {{ formatNumber(order.quantity) }}
         </td>
-        <td role="cell" data-label="Priority"><PriorityMeter :score="order.priorityScore" /></td>
+        <td role="cell" class="status-cell"><StatusLabel :status="order.status" /></td>
+        <td role="cell" class="due-date" data-label="Due date">{{ formatDate(order.dueDate) }}</td>
+        <td role="cell" class="due-in" :class="{ late: due?.isLate }" data-label="Due in">
+          {{ due?.text ?? '–' }}
+        </td>
+        <td role="cell" class="priority" data-label="Priority">
+          <PriorityMeter :score="order.priorityScore" />
+        </td>
+        <td role="cell" class="updated" data-label="Last updated">
+          {{ formatDateTime(order.updatedAt) }}
+        </td>
         <td role="cell" class="row-actions">
           <StatusActions
             :order="order"
@@ -74,11 +88,15 @@ const isOpen = (order) => order.status !== 'Completed';
 </template>
 
 <style scoped>
+/* Separate borders, because collapsed ones do not move with a sticky header. */
 table {
   width: 100%;
-  border-collapse: collapse;
-  border-radius: var(--radius);
+  border: solid var(--line);
+  border-width: 1px 0 0 1px;
+  border-spacing: 0;
   background: var(--surface);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Old rows stay readable while new ones load. The delay avoids a flicker on fast replies. */
@@ -87,11 +105,37 @@ table[aria-busy='true'] {
   transition: opacity 0.2s 0.25s;
 }
 
-tbody tr:hover {
-  background: #f5f8f7;
+th,
+td {
+  padding: 0.1875rem 0.625rem;
+  border: solid var(--line);
+  border-width: 0 1px 1px 0;
+  text-align: left;
+  white-space: nowrap;
 }
 
-.changed {
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 0.375rem;
+  background: var(--chrome);
+  font-weight: 600;
+}
+
+tbody tr:nth-child(even) {
+  background: var(--stripe);
+}
+
+tbody tr:hover {
+  background: #e3eee9;
+}
+
+tbody tr:focus-visible {
+  outline-offset: -3px;
+}
+
+tbody tr.changed {
   animation: point-out 2.5s ease-out;
 }
 
@@ -101,73 +145,39 @@ tbody tr:hover {
   }
 }
 
-th,
-td {
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-}
-
-th:first-child,
-td:first-child {
-  padding-left: 1.25rem;
-}
-
-th:last-child,
-td:last-child {
-  padding-right: 1.25rem;
-}
-
-thead th {
-  padding-block: 0.75rem;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
 .product {
   font-weight: 600;
-}
-
-.id,
-.number,
-.date {
-  font-variant-numeric: tabular-nums;
-}
-
-.id,
-.date {
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .number {
   text-align: right;
 }
 
-.due {
-  display: inline-grid;
+td.updated {
+  color: var(--muted);
 }
 
-.relative {
-  color: var(--muted);
-  font-size: 0.875rem;
+/* Smaller laptops have no room for every column, so the least urgent one goes. */
+@media (max-width: 71.99rem) {
+  .updated {
+    display: none;
+  }
 }
 
 .late {
+  background: var(--alarm-tint);
   color: var(--alarm);
   font-weight: 680;
 }
 
-/* As a table, keep the buttons on one line and let long product names wrap instead. */
-.row-actions :deep(.actions) {
-  flex-wrap: nowrap;
-}
-
-@media (max-width: 70rem) {
+@media (max-width: 61.99rem) {
   table,
   tbody {
     display: block;
+    border: 0;
     background: none;
+    font-size: 0.9375rem;
   }
 
   thead {
@@ -178,28 +188,38 @@ thead th {
     clip-path: inset(50%);
   }
 
+  tbody tr {
+    display: grid;
+    grid-template:
+      'id       status'
+      'product  product'
+      'quantity due-date'
+      'priority due-in'
+      'actions  actions' / 1fr 1fr;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
   tbody tr,
+  tbody tr:nth-child(even),
   tbody tr:hover {
     background: var(--surface);
   }
 
-  tr {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.75rem 1rem;
-    margin-bottom: 0.75rem;
-    padding: 1rem;
-    border-radius: var(--radius);
-  }
-
   tbody th,
-  tbody td,
-  tbody th:first-child,
-  tbody td:first-child,
-  tbody th:last-child,
-  tbody td:last-child {
+  tbody td {
     padding: 0;
     border: 0;
+    background: none;
+    text-align: left;
+  }
+
+  .number,
+  .late {
+    background: none;
     text-align: left;
   }
 
@@ -209,31 +229,43 @@ thead th {
     content: attr(data-label) / '';
     display: block;
     color: var(--muted);
-    font-size: 0.875rem;
-  }
-
-  .id,
-  .product,
-  .row-actions {
-    grid-column: 1 / -1;
-  }
-
-  .number {
-    text-align: left;
+    font-size: 0.8125rem;
+    font-weight: 400;
   }
 
   .id {
-    margin-bottom: -0.75rem;
+    grid-area: id;
     color: var(--muted);
   }
 
-  .product {
-    font-size: 1.125rem;
+  .status-cell {
+    grid-area: status;
+    justify-self: end;
   }
 
-  .row-actions :deep(.actions) {
-    flex-wrap: wrap;
-    justify-content: flex-start;
+  .product {
+    grid-area: product;
+    font-size: 1rem;
+  }
+
+  .quantity {
+    grid-area: quantity;
+  }
+
+  .due-date {
+    grid-area: due-date;
+  }
+
+  .due-in {
+    grid-area: due-in;
+  }
+
+  .priority {
+    grid-area: priority;
+  }
+
+  .row-actions {
+    grid-area: actions;
   }
 
   .row-actions:not(:has(button)) {
@@ -241,9 +273,12 @@ thead th {
   }
 }
 
-@media (min-width: 40rem) and (max-width: 70rem) {
-  tr {
-    grid-template-columns: repeat(4, 1fr);
+@media (min-width: 40rem) and (max-width: 61.99rem) {
+  tbody tr {
+    grid-template:
+      'id       product  product  status'
+      'quantity due-date due-in   priority'
+      'actions  actions  actions  actions' / 1fr 1fr 1fr 8rem;
   }
 }
 </style>

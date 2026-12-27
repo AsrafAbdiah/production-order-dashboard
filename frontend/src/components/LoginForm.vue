@@ -38,46 +38,47 @@ function logInToDemo() {
 
 <template>
   <main>
-    <div class="panel">
-      <div>
+    <div class="window">
+      <div class="window-bar">
         <h1>Production orders</h1>
-        <p class="intro">Log in to see what is due, start work and complete orders.</p>
       </div>
-      <p v-if="auth.notice" class="session-notice" role="status">{{ auth.notice }}</p>
-      <p v-if="error" class="alert" role="alert">{{ error }}</p>
+      <div class="window-body">
+        <p v-if="auth.notice" class="session-notice" role="status">{{ auth.notice }}</p>
+        <p v-if="error" class="alert" role="alert">{{ error }}</p>
 
-      <form @submit.prevent="submit">
-        <FormField
-          v-model="credentials.username"
-          label="Username"
-          name="username"
-          autocomplete="username"
-          autocapitalize="none"
-          maxlength="60"
-          required
-        />
-        <FormField
-          v-model="credentials.password"
-          label="Password"
-          name="password"
-          type="password"
-          autocomplete="current-password"
-          maxlength="72"
-          required
-        />
-        <button class="button button--primary" type="submit" :aria-disabled="isSubmitting">
-          {{ isSubmitting ? 'Logging in…' : 'Log in' }}
-        </button>
-      </form>
+        <form @submit.prevent="submit">
+          <FormField
+            v-model="credentials.username"
+            label="Username"
+            name="username"
+            autocomplete="username"
+            autocapitalize="none"
+            maxlength="60"
+            required
+          />
+          <FormField
+            v-model="credentials.password"
+            label="Password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            maxlength="72"
+            required
+          />
+          <button class="button button--primary" type="submit" :aria-disabled="isSubmitting">
+            {{ isSubmitting ? 'Logging in…' : 'Log in' }}
+          </button>
+        </form>
 
-      <p v-if="isSlow" role="status">
-        Still trying. The server may be starting up, which can take a minute.
-      </p>
-      <div v-if="DEMO_ACCOUNT" class="demo">
-        <p>Just looking around? The demo account has sample orders.</p>
-        <button class="button" type="button" :aria-disabled="isSubmitting" @click="logInToDemo">
-          Log in with the demo account
-        </button>
+        <p v-if="isSlow" role="status">
+          Still trying. The server may be starting up, which can take a minute.
+        </p>
+        <div v-if="DEMO_ACCOUNT" class="demo">
+          <p>Just looking around? The demo account has sample orders.</p>
+          <button class="button" type="button" :aria-disabled="isSubmitting" @click="logInToDemo">
+            Log in with the demo account
+          </button>
+        </div>
       </div>
     </div>
   </main>
@@ -92,24 +93,13 @@ main {
   padding: var(--gutter);
 }
 
-.panel,
-form,
-.demo {
+.window {
+  width: min(100%, 26rem);
+}
+
+form {
   display: grid;
-  gap: 1.25rem;
-}
-
-.panel {
-  width: min(100%, 24rem);
-  padding: 2rem;
-  border-top: 8px solid var(--machine-green);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.intro {
-  margin-top: 0.25rem;
-  color: var(--muted);
+  gap: 0.75rem;
 }
 
 .session-notice {
@@ -117,8 +107,9 @@ form,
 }
 
 .demo {
-  gap: 0.75rem;
-  padding-top: 1.25rem;
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.875rem;
   border-top: 1px solid var(--line);
   color: var(--muted);
 }

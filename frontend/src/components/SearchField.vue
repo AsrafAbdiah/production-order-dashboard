@@ -38,7 +38,7 @@ onUnmounted(() => clearTimeout(timer));
       v-model="text"
       type="search"
       name="search"
-      placeholder="Search by product or order ID"
+      placeholder="Search product or ID"
       maxlength="120"
       autocomplete="off"
       @input="onInput"
@@ -48,21 +48,18 @@ onUnmounted(() => clearTimeout(timer));
 
 <style scoped>
 form {
-  flex: 1 1 16rem;
-  max-width: 26rem;
-}
-
-input {
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--control-line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  flex: 1 1 10rem;
+  max-width: 24rem;
 }
 
 input::placeholder {
   color: var(--muted);
   opacity: 1;
+}
+
+@media (max-width: 34rem) {
+  form {
+    max-width: none;
+  }
 }
 </style>

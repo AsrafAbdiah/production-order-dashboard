@@ -73,7 +73,7 @@ async function showProblem(message) {
       required
       :error="fieldErrors.dueDate"
     />
-    <div class="actions">
+    <div class="window-actions">
       <button class="button" type="button" @click="$emit('cancel')">Cancel</button>
       <button class="button button--primary" type="submit" :aria-disabled="isSubmitting">
         {{ isSubmitting ? 'Creating…' : 'Create order' }}
@@ -85,13 +85,10 @@ async function showProblem(message) {
 <style scoped>
 form {
   display: grid;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
+.window-actions {
+  margin-top: 0.25rem;
 }
 </style>

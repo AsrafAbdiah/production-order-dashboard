@@ -154,6 +154,21 @@ describe('managing orders', () => {
     expect(document.activeElement.id).toBe('order-1');
   });
 
+  test('shows totals for open work and updates them after a change', async () => {
+    const summary = { openOrders: 3, lateOrders: 1, dueSoonOrders: 2, openUnits: 15000 };
+    fakeApi(
+      ({ method }) =>
+        method === 'PATCH' ? reply({ data: makeOrder() }) : reply(makePage([makeOrder()])),
+      { summary: () => summary },
+    );
+    await openApp();
+    expect(wrapper.get('dl').text()).toContain('15,000');
+
+    summary.openUnits = 14000;
+    await click('Start');
+    expect(wrapper.get('dl').text()).toContain('14,000');
+  });
+
   test('asks before completing an order, because that is final', async () => {
     const order = makeOrder({ status: 'In Progress', nextStatuses: ['Pending', 'Completed'] });
     const requests = fakeApi(({ method }) =>
@@ -229,7 +244,7 @@ describe('managing orders', () => {
 
     await vi.advanceTimersByTimeAsync(300);
     expect(requests).toHaveLength(2);
-    expect(requests[1].path).toBe('/orders?page=1&limit=10&search=steel');
+    expect(requests[1].path).toBe('/orders?page=1&limit=25&search=steel');
   });
 
   test('explains an empty search and offers a way back', async () => {
@@ -243,19 +258,19 @@ describe('managing orders', () => {
     expect(wrapper.text()).toContain('No orders match “gearbox”.');
 
     await click('Show all orders');
-    expect(requests.at(-1).path).toBe('/orders?page=1&limit=10');
+    expect(requests.at(-1).path).toBe('/orders?page=1&limit=25');
     expect(wrapper.get('[name=search]').element.value).toBe('');
   });
 
   test('returns to the top of the list after changing page', async () => {
     fakeApi(({ path }) =>
       path.includes('page=2')
-        ? reply(makePage([makeOrder({ id: 11 })], { page: 2, total: 11, totalPages: 2 }))
-        : reply(makePage([makeOrder()], { total: 11, totalPages: 2 })),
+        ? reply(makePage([makeOrder({ id: 26 })], { page: 2, limit: 25, total: 26, totalPages: 2 }))
+        : reply(makePage([makeOrder()], { limit: 25, total: 26, totalPages: 2 })),
     );
     await openApp();
     await click('Next');
-    expect(wrapper.text()).toContain('Showing 11 to 11 of 11 orders');
+    expect(wrapper.text()).toContain('Showing 26 to 26 of 26 orders');
     expect(document.activeElement.tagName).toBe('H1');
   });
 
@@ -263,7 +278,7 @@ describe('managing orders', () => {
     const requests = fakeApi(() => reply(makePage([makeOrder()], { page: 2, totalPages: 2 })));
     await openApp();
     await click('In Progress');
-    expect(requests.at(-1).path).toBe('/orders?page=1&limit=10&status=In+Progress');
+    expect(requests.at(-1).path).toBe('/orders?page=1&limit=25&status=In+Progress');
     expect(button('In Progress').attributes('aria-pressed')).toBe('true');
   });
 

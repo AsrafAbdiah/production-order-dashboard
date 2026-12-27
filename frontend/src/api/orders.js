@@ -7,6 +7,9 @@ export function fetchOrders({ page, limit, status, search }, token) {
   return request(`/orders?${query}`, { token });
 }
 
+export const fetchSummary = (token) =>
+  request('/orders/summary', { token }).then(({ data }) => data);
+
 export const createOrder = (order, token) =>
   request('/orders', { method: 'POST', body: order, token }).then(({ data }) => data);
 

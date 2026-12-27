@@ -12,6 +12,7 @@ import OrderTable from './OrderTable.vue';
 import PaginationNav from './PaginationNav.vue';
 import SearchField from './SearchField.vue';
 import StatusFilter from './StatusFilter.vue';
+import SummaryStrip from './SummaryStrip.vue';
 
 const auth = useAuthStore();
 const ordersStore = useOrdersStore();
@@ -26,8 +27,8 @@ const successMessage = ref('');
 const actionError = ref('');
 const isSlow = useSlowHint(isLoading);
 
-/** Says what the list shows, e.g. "4 orders" or "Showing 11 to 12 of 12 orders". */
-const summary = computed(() => {
+/** Says what the list shows, e.g. "4 orders" or "Showing 26 to 42 of 42 orders". */
+const rangeText = computed(() => {
   const { page, limit, total, totalPages } = meta.value;
   if (!orders.value.length) return '';
   const all = `${formatNumber(total)} ${total === 1 ? 'order' : 'orders'}`;
@@ -44,7 +45,7 @@ const emptyMessage = computed(() => {
   return 'There are no production orders yet. Create the first one with New order.';
 });
 
-ordersStore.load();
+ordersStore.refresh();
 onMounted(() => heading.value.focus());
 onUnmounted(ordersStore.reset);
 
@@ -117,15 +118,20 @@ async function focusRowAt(position) {
 
 <template>
   <header>
-    <div>
-      <h1 ref="heading" tabindex="-1">Production orders</h1>
-      <p>Logged in as {{ auth.username }}</p>
-    </div>
+    <h1 ref="heading" tabindex="-1">Production orders</h1>
+    <p class="account">Logged in as {{ auth.username }}</p>
     <button type="button" @click="auth.logout()">Log out</button>
   </header>
 
   <main>
+    <SummaryStrip :summary="ordersStore.summary" />
+
     <div class="toolbar">
+      <StatusFilter
+        :selected="statusFilter"
+        :counts="meta.statusCounts"
+        @select="show({ page: 1, status: $event })"
+      />
       <SearchField :search="search" @search="show({ page: 1, search: $event })" />
       <button class="button button--primary" type="button" @click="isFormOpen = true">
         New order
@@ -137,49 +143,42 @@ async function focusRowAt(position) {
       <button class="button" type="button" @click="show()">Try again</button>
     </div>
 
-    <div>
-      <StatusFilter
-        :selected="statusFilter"
-        :counts="meta.statusCounts"
-        @select="show({ page: 1, status: $event })"
-      />
-      <OrderTable
-        v-if="orders.length"
-        :orders="orders"
-        :updating-id="updatingId"
-        :changed-id="changedId"
-        :aria-busy="isLoading"
-        @change-status="requestStatusChange"
-      />
-      <div v-else-if="isLoading" class="placeholder">
-        <p>Loading orders…</p>
-        <p v-if="isSlow">The server may be starting up, which can take a minute.</p>
-      </div>
-      <div v-else-if="!loadError" class="placeholder">
-        <p>{{ emptyMessage }}</p>
-        <button
-          v-if="search || statusFilter"
-          class="button"
-          type="button"
-          @click="show({ page: 1, status: '', search: '' })"
-        >
-          Show all orders
-        </button>
-      </div>
+    <OrderTable
+      v-if="orders.length"
+      :orders="orders"
+      :updating-id="updatingId"
+      :changed-id="changedId"
+      :aria-busy="isLoading"
+      @change-status="requestStatusChange"
+    />
+    <div v-else-if="isLoading" class="placeholder">
+      <p>Loading orders…</p>
+      <p v-if="isSlow">The server may be starting up, which can take a minute.</p>
+    </div>
+    <div v-else-if="!loadError" class="placeholder">
+      <p>{{ emptyMessage }}</p>
+      <button
+        v-if="search || statusFilter"
+        class="button"
+        type="button"
+        @click="show({ page: 1, status: '', search: '' })"
+      >
+        Show all orders
+      </button>
     </div>
 
     <footer>
-      <p class="summary" aria-live="polite">{{ summary }}</p>
+      <p class="summary" aria-live="polite">{{ rangeText }}</p>
+      <p v-if="orders.length" class="help">
+        Priority runs from 0 to 100. It rises as the due date gets closer and with larger
+        quantities.
+      </p>
       <PaginationNav
         v-if="meta.totalPages > 1"
         :page="meta.page"
         :total-pages="meta.totalPages"
         @go="goToPage"
       />
-      <p v-if="orders.length" class="help">
-        Priority runs from 0 to 100. It rises as the due date gets closer and with larger
-        quantities.
-      </p>
     </footer>
   </main>
 
@@ -198,7 +197,7 @@ async function focusRowAt(position) {
       {{ formatOrderId(orderToComplete.id) }}, {{ orderToComplete.productName }}, cannot be reopened
       once it is completed.
     </p>
-    <div class="confirm-actions">
+    <div class="window-actions">
       <button class="button" type="button" @click="orderToComplete = null">Cancel</button>
       <button class="button button--primary" type="button" @click="confirmCompletion">
         Complete order
@@ -211,15 +210,15 @@ async function focusRowAt(position) {
 header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem;
-  padding: 0.875rem max(var(--gutter), (100% - 84rem) / 2 + var(--gutter));
-  background: var(--machine-green);
+  min-height: 2.75rem;
+  padding-left: var(--gutter);
+  background: var(--machine-green-deep);
   color: #ffffff;
 }
 
-header p {
-  font-size: 0.9375rem;
+h1 {
+  margin-right: auto;
 }
 
 /* The heading takes focus so screen readers announce the page. It is not a control. */
@@ -228,30 +227,29 @@ h1:focus {
 }
 
 header button {
-  flex-shrink: 0;
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid rgb(255 255 255 / 70%);
-  border-radius: var(--radius);
+  align-self: stretch;
+  padding: 0 var(--gutter);
+  border: 0;
+  border-left: 1px solid rgb(255 255 255 / 30%);
   background: none;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 header button:hover {
-  background: var(--machine-green-deep);
+  background: var(--machine-green);
 }
 
 header button:focus-visible {
   outline-color: #ffffff;
+  outline-offset: -4px;
 }
 
 main {
   display: grid;
-  gap: 1rem;
-  max-width: 84rem;
-  margin-inline: auto;
-  padding: 1.25rem var(--gutter) 5rem;
+  gap: 0.625rem;
+  padding: 0.625rem var(--gutter) 4.5rem;
 }
 
 .toolbar,
@@ -259,13 +257,24 @@ footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
+  gap: 0.5rem 0.75rem;
+}
+
+.toolbar .button {
+  margin-left: auto;
+}
+
+footer nav {
+  margin-left: auto;
 }
 
 @media (max-width: 34rem) {
   .toolbar .button {
     flex: 1 1 100%;
+  }
+
+  .account {
+    display: none;
   }
 }
 
@@ -274,31 +283,25 @@ footer {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .placeholder {
   display: grid;
   justify-items: start;
-  gap: 1rem;
-  padding: 3rem 1.5rem;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
 }
 
 .summary {
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .help {
-  flex-basis: 100%;
   color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-.confirm-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
 }
 </style>

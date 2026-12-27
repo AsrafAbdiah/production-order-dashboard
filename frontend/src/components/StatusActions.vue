@@ -38,17 +38,16 @@ const ACTIONS = {
 <style scoped>
 .actions {
   display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0.5rem;
+  gap: 0.25rem;
 }
 
 .button {
-  min-width: 6.25rem;
-  padding-inline: 0.75rem;
+  min-width: 5.5rem;
+  min-height: var(--row-control-height);
+  padding: 0 0.625rem;
   border-color: var(--machine-green);
   color: var(--machine-green);
-  white-space: nowrap;
 }
 
 .button:hover {
@@ -65,26 +64,18 @@ const ACTIONS = {
 
 .quiet:hover {
   border-color: var(--control-line);
-  background: none;
+  background: var(--surface);
   color: var(--ink);
 }
 
 /* On phones the buttons share the width of the card. */
-@media (max-width: 34rem) {
+@media (max-width: 40rem) {
   .button {
     flex: 1;
   }
 
   .quiet {
     border-color: var(--control-line);
-  }
-}
-
-/* A mouse needs less room than a finger, so more orders fit on screen. */
-@media (pointer: fine) {
-  .button {
-    min-height: 2.25rem;
-    padding-block: 0.25rem;
   }
 }
 </style>

@@ -3,7 +3,7 @@ import { defineStore } from 'pinia';
 import * as ordersApi from '../api/orders';
 import { useAuthStore } from './auth';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 25;
 const emptyMeta = () => ({
   page: 1,
   limit: PAGE_SIZE,
@@ -17,6 +17,7 @@ export const useOrdersStore = defineStore('orders', () => {
 
   const orders = ref([]);
   const meta = ref(emptyMeta());
+  const summary = ref(null);
   const statusFilter = ref('');
   const search = ref('');
   const isLoading = ref(false);
@@ -68,9 +69,21 @@ export const useOrdersStore = defineStore('orders', () => {
     }
   }
 
+  /** The totals are extra information, so a failure leaves the old ones in place. */
+  async function loadSummary() {
+    try {
+      const result = await withLogin(ordersApi.fetchSummary);
+      if (auth.isLoggedIn) summary.value = result;
+    } catch {
+      // The list reports connection problems, so there is no need to say it twice.
+    }
+  }
+
+  const refresh = () => Promise.all([load(), loadSummary()]);
+
   async function create(input) {
     const order = await withLogin((token) => ordersApi.createOrder(input, token));
-    await load();
+    await refresh();
     return order;
   }
 
@@ -79,7 +92,7 @@ export const useOrdersStore = defineStore('orders', () => {
     try {
       return await withLogin((token) => ordersApi.updateOrderStatus(id, status, token));
     } finally {
-      if (auth.isLoggedIn) await load();
+      if (auth.isLoggedIn) await refresh();
     }
   }
 
@@ -88,6 +101,7 @@ export const useOrdersStore = defineStore('orders', () => {
     latestLoad += 1;
     orders.value = [];
     meta.value = emptyMeta();
+    summary.value = null;
     statusFilter.value = '';
     search.value = '';
     isLoading.value = false;
@@ -97,11 +111,13 @@ export const useOrdersStore = defineStore('orders', () => {
   return {
     orders,
     meta,
+    summary,
     statusFilter,
     search,
     isLoading,
     loadError,
     load,
+    refresh,
     create,
     updateStatus,
     reset,

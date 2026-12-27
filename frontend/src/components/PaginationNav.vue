@@ -27,7 +27,7 @@ defineEmits(['go']);
 nav {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

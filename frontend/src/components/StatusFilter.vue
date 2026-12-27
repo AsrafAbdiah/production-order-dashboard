@@ -45,59 +45,58 @@ const options = computed(() => {
 <style scoped>
 .filter {
   display: flex;
-  gap: 0.25rem;
 }
 
 button {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.875rem;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  background: none;
+  min-height: var(--control-height);
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--control-line);
+  background: var(--surface);
+  white-space: nowrap;
   cursor: pointer;
 }
 
+button + button {
+  border-left: 0;
+}
+
 button:hover {
-  border-bottom-color: var(--control-line);
+  background: var(--chrome);
 }
 
 button[aria-pressed='true'] {
-  border-bottom-color: var(--machine-green);
-  font-weight: 680;
+  border-color: var(--machine-green);
+  background: var(--machine-green);
+  color: #ffffff;
+}
+
+/* Keeps the whole outline visible above the neighbouring buttons. */
+button:focus-visible {
+  z-index: 1;
 }
 
 .count {
-  color: var(--muted);
+  font-weight: 680;
   font-variant-numeric: tabular-nums;
-}
-
-button[aria-pressed='true'] .count {
-  color: var(--machine-green);
 }
 
 /* On phones the count sits above its label, so all four filters fit on one line. */
 @media (max-width: 34rem) {
   .filter {
     display: grid;
-    grid-template-columns: repeat(4, auto);
-    gap: 0;
+    flex: 1 1 100%;
+    grid-template-columns: auto auto auto auto;
   }
 
   button {
     flex-direction: column-reverse;
-    align-items: center;
-    justify-content: flex-start;
     gap: 0;
     padding-inline: 0.25rem;
-    font-size: 0.9375rem;
-  }
-
-  .count {
-    font-size: 1.125rem;
-    font-weight: 680;
+    font-size: 0.875rem;
   }
 }
 </style>

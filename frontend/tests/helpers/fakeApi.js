@@ -6,6 +6,8 @@ export const makeOrder = (overrides = {}) => ({
   quantity: 5000,
   status: 'Pending',
   dueDate: '2099-01-31',
+  createdAt: '2026-12-28T01:00:00.000Z',
+  updatedAt: '2026-12-28T01:00:00.000Z',
   priorityScore: 40,
   nextStatuses: ['In Progress'],
   ...overrides,
@@ -28,11 +30,14 @@ export const reply = (body, status = 200) => new Response(JSON.stringify(body), 
 export const replyError = (status, message, details) =>
   reply({ error: { code: 'ERROR', message, details } }, status);
 
+export const SUMMARY = { openOrders: 3, lateOrders: 1, dueSoonOrders: 2, openUnits: 15000 };
+
 /**
  * Replaces fetch, so tests cover the real stores and API client. The handler gets
  * each request as { method, path, body, headers } and returns a Response.
+ * The summary is answered separately, since every change reloads it with the list.
  */
-export function fakeApi(handler) {
+export function fakeApi(handler, { summary = () => SUMMARY } = {}) {
   const requests = [];
   vi.stubGlobal('fetch', async (url, { method, headers, body }) => {
     const { pathname, search } = new URL(url);
@@ -42,6 +47,7 @@ export function fakeApi(handler) {
       headers,
       body: body && JSON.parse(body),
     };
+    if (request.path === '/orders/summary') return reply({ data: summary() });
     requests.push(request);
     return handler(request);
   });

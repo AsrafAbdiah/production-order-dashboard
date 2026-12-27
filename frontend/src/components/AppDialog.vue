@@ -19,31 +19,26 @@ watch(
 </script>
 
 <template>
-  <dialog ref="dialog" :aria-labelledby="titleId" @close="$emit('close')">
-    <div v-if="open" class="content">
-      <h2 :id="titleId">{{ title }}</h2>
-      <slot />
-    </div>
+  <dialog ref="dialog" class="window" :aria-labelledby="titleId" @close="$emit('close')">
+    <template v-if="open">
+      <div class="window-bar">
+        <h2 :id="titleId">{{ title }}</h2>
+      </div>
+      <div class="window-body">
+        <slot />
+      </div>
+    </template>
   </dialog>
 </template>
 
 <style scoped>
 dialog {
-  width: min(100% - 2rem, 26rem);
+  width: min(100% - 1.5rem, 30rem);
   padding: 0;
-  border: 0;
-  border-top: 8px solid var(--machine-green);
-  border-radius: var(--radius);
   color: inherit;
 }
 
 dialog::backdrop {
-  background: rgb(18 40 36 / 55%);
-}
-
-.content {
-  display: grid;
-  gap: 1.25rem;
-  padding: 1.5rem;
+  background: rgb(18 40 36 / 45%);
 }
 </style>

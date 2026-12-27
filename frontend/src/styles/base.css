@@ -1,22 +1,32 @@
+/*
+ * A dense, ERP-style theme. Rows and controls are compact on large screens used
+ * with a mouse, and grow to finger size on phones and touch screens.
+ */
 :root {
-  --ground: #e8ecea;
+  --ground: #edf1ef;
   --surface: #ffffff;
-  --ink: #1c2b2a;
-  --muted: #52625f;
-  --line: #ccd5d2;
+  --chrome: #dde4e1;
+  --stripe: #f5f8f7;
+  --ink: #1b2625;
+  --muted: #4d5c59;
+  --line: #c6d0cc;
   --control-line: #74857f;
   --machine-green: #1c5b4a;
   --machine-green-deep: #124136;
+  --running-blue: #174f8f;
   --amber: #e0a100;
   --alarm: #b42318;
+  --alarm-tint: #fdeae8;
   --focus: #0b57d0;
 
-  --radius: 4px;
-  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --radius: 2px;
+  --gutter: clamp(0.75rem, 2vw, 1.25rem);
+  --control-height: 2.75rem;
+  --row-control-height: 2.75rem;
 
   color-scheme: light;
   font-family: 'Archivo Variable', system-ui, sans-serif;
-  line-height: 1.5;
+  line-height: 1.4;
   color: var(--ink);
   background: var(--ground);
 }
@@ -32,26 +42,39 @@ body {
   min-width: 20rem;
 }
 
+@media (min-width: 62rem) {
+  /* Keeps focused rows clear of the table's sticky header. */
+  html {
+    scroll-padding-block: 3rem 1rem;
+  }
+
+  body {
+    font-size: 0.875rem;
+  }
+}
+
+@media (min-width: 62rem) and (pointer: fine) {
+  :root {
+    --control-height: 2.125rem;
+    --row-control-height: 1.625rem;
+  }
+}
+
 h1,
 h2,
-p {
+p,
+dl,
+dd {
   margin: 0;
 }
 
 /* Wide, heavy headings, like the lettering on a machine nameplate. */
 h1,
 h2 {
+  font-size: 1rem;
   font-stretch: 112%;
   font-weight: 680;
-  line-height: 1.2;
-}
-
-h1 {
-  font-size: 1.375rem;
-}
-
-h2 {
-  font-size: 1.25rem;
+  line-height: 1.25;
 }
 
 button,
@@ -60,18 +83,28 @@ input {
   color: inherit;
 }
 
+input {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
 :focus-visible {
   outline: 3px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
 .button {
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
+  min-height: var(--control-height);
+  padding: 0.25rem 0.875rem;
   border: 1px solid var(--control-line);
   border-radius: var(--radius);
   background: var(--surface);
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -101,10 +134,41 @@ input {
   cursor: not-allowed;
 }
 
+/* A panel with a title bar, shared by the login page and the dialogs. */
+.window {
+  border: 1px solid var(--machine-green-deep);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding-left: 1rem;
+  background: var(--machine-green-deep);
+  color: #ffffff;
+}
+
+.window-body {
+  display: grid;
+  gap: 0.875rem;
+  padding: 1rem;
+}
+
+.window-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 .alert {
-  padding: 0.75rem 1rem;
-  border-left: 4px solid var(--alarm);
-  background: #fdecea;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--alarm);
+  border-radius: var(--radius);
+  background: var(--alarm-tint);
   color: #7a1810;
 }
 

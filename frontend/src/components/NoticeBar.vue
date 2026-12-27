@@ -47,7 +47,7 @@ onUnmounted(() => clearTimeout(timer));
 
 .notice {
   max-width: 36rem;
-  padding: 0.75rem 1.25rem;
+  padding: 0.625rem 1rem;
   border-radius: var(--radius);
   background: var(--ink);
   color: #ffffff;
@@ -64,7 +64,7 @@ onUnmounted(() => clearTimeout(timer));
 }
 
 button {
-  min-height: 2.75rem;
+  min-height: var(--control-height);
   padding: 0.25rem 0.75rem;
   border: 1px solid rgb(255 255 255 / 80%);
   border-radius: var(--radius);

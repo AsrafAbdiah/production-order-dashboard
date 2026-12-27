@@ -14,7 +14,7 @@ function zoneOf(segment) {
 </script>
 
 <template>
-  <span v-if="score === null" class="none">
+  <span v-if="score === null">
     <span aria-hidden="true">–</span><span class="visually-hidden">Not scored</span>
   </span>
   <span v-else class="meter">
@@ -33,24 +33,21 @@ function zoneOf(segment) {
 .meter {
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.5rem;
 }
 
 .score {
-  min-width: 3ch;
   font-weight: 680;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
 }
 
 .segments {
   display: inline-flex;
-  gap: 2px;
+  gap: 1px;
 }
 
 .segments span {
-  width: 0.4375rem;
-  height: 1.125rem;
+  width: 0.3125rem;
+  height: 0.75rem;
 }
 
 .low {
@@ -69,14 +66,11 @@ function zoneOf(segment) {
   background: var(--line);
 }
 
-.none {
-  color: var(--muted);
-}
-
-/* Scores only need to line up in a column when the orders are shown as a table. */
-@media (max-width: 70rem) {
+/* In a table, scores line up in a column. */
+@media (min-width: 62rem) {
   .score {
-    min-width: 0;
+    min-width: 3ch;
+    text-align: right;
   }
 }
 </style>
