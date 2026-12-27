@@ -7,6 +7,8 @@ import StatusLabel from './StatusLabel.vue';
 defineProps({
   orders: { type: Array, required: true },
   updatingId: { type: Number, default: null },
+  /** The order that was just created or updated, to point it out. */
+  changedId: { type: Number, default: null },
 });
 defineEmits(['change-status']);
 
@@ -20,7 +22,7 @@ const isOpen = (order) => order.status !== 'Completed';
 <template>
   <table role="table">
     <caption class="visually-hidden">
-      Production orders, earliest due date first
+      Production orders, open ones first, by due date
     </caption>
     <thead role="rowgroup">
       <tr role="row">
@@ -34,7 +36,14 @@ const isOpen = (order) => order.status !== 'Completed';
       </tr>
     </thead>
     <tbody role="rowgroup">
-      <tr v-for="order in orders" :id="`order-${order.id}`" :key="order.id" role="row" tabindex="-1">
+      <tr
+        v-for="order in orders"
+        :id="`order-${order.id}`"
+        :key="`${order.id} ${order.updatedAt}`"
+        :class="{ changed: order.id === changedId }"
+        role="row"
+        tabindex="-1"
+      >
         <td role="cell" class="id">{{ formatOrderId(order.id) }}</td>
         <th role="rowheader" scope="row" class="product">{{ order.productName }}</th>
         <td role="cell" class="number" data-label="Quantity">{{ formatNumber(order.quantity) }}</td>
@@ -68,12 +77,33 @@ const isOpen = (order) => order.status !== 'Completed';
 table {
   width: 100%;
   border-collapse: collapse;
+  border-radius: var(--radius);
   background: var(--surface);
+}
+
+/* Old rows stay readable while new ones load. The delay avoids a flicker on fast replies. */
+table[aria-busy='true'] {
+  opacity: 0.6;
+  transition: opacity 0.2s 0.25s;
+}
+
+tbody tr:hover {
+  background: #f5f8f7;
+}
+
+.changed {
+  animation: point-out 2.5s ease-out;
+}
+
+@keyframes point-out {
+  from {
+    background: #f8e3a6;
+  }
 }
 
 th,
 td {
-  padding: 0.75rem;
+  padding: 0.5rem 0.75rem;
   border-bottom: 1px solid var(--line);
   text-align: left;
 }
@@ -89,6 +119,7 @@ td:last-child {
 }
 
 thead th {
+  padding-block: 0.75rem;
   color: var(--muted);
   font-size: 0.9375rem;
   font-weight: 600;
@@ -147,6 +178,11 @@ thead th {
     clip-path: inset(50%);
   }
 
+  tbody tr,
+  tbody tr:hover {
+    background: var(--surface);
+  }
+
   tr {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -154,7 +190,6 @@ thead th {
     margin-bottom: 0.75rem;
     padding: 1rem;
     border-radius: var(--radius);
-    background: var(--surface);
   }
 
   tbody th,

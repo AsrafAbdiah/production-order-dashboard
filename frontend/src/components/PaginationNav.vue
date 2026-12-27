@@ -29,5 +29,6 @@ nav {
   align-items: center;
   gap: 1rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 </style>

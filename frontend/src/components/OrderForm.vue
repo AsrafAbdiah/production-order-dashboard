@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref } from 'vue';
+import { nextTick, reactive, ref, useTemplateRef } from 'vue';
 import { useOrdersStore } from '../stores/orders';
 import { localToday } from '../utils/format';
 import FormField from './FormField.vue';
@@ -11,6 +11,7 @@ const order = reactive({ productName: '', quantity: '', dueDate: '' });
 const fieldErrors = ref({});
 const formError = ref('');
 const isSubmitting = ref(false);
+const form = useTemplateRef('form');
 
 // The browser catches simple mistakes. The API makes the final decision,
 // and its messages appear beside the matching field.
@@ -23,15 +24,24 @@ async function submit() {
     emit('created', await ordersStore.create({ ...order }));
   } catch (error) {
     fieldErrors.value = error.fieldErrors ?? {};
-    formError.value = error.message;
+    await showProblem(error.message);
   } finally {
     isSubmitting.value = false;
   }
 }
+
+/** Goes to the first field with a problem. Other failures get a message at the top. */
+async function showProblem(message) {
+  await nextTick();
+  // The form is gone if the session ended and the login page took over.
+  const invalidField = form.value?.querySelector('[aria-invalid="true"]');
+  if (invalidField) invalidField.focus();
+  else formError.value = message;
+}
 </script>
 
 <template>
-  <form @submit.prevent="submit">
+  <form ref="form" @submit.prevent="submit">
     <p v-if="formError" class="alert" role="alert">{{ formError }}</p>
     <FormField
       v-model="order.productName"

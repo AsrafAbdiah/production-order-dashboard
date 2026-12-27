@@ -13,7 +13,14 @@ export const makeOrder = (overrides = {}) => ({
 
 export const makePage = (orders, meta = {}) => ({
   data: orders,
-  meta: { page: 1, limit: 10, total: orders.length, totalPages: 1, ...meta },
+  meta: {
+    page: 1,
+    limit: 10,
+    total: orders.length,
+    totalPages: 1,
+    statusCounts: { Pending: orders.length, 'In Progress': 0, Completed: 0 },
+    ...meta,
+  },
 });
 
 export const reply = (body, status = 200) => new Response(JSON.stringify(body), { status });

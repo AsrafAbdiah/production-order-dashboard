@@ -4,7 +4,13 @@ import * as ordersApi from '../api/orders';
 import { useAuthStore } from './auth';
 
 const PAGE_SIZE = 10;
-const emptyMeta = () => ({ page: 1, total: 0, totalPages: 0 });
+const emptyMeta = () => ({
+  page: 1,
+  limit: PAGE_SIZE,
+  total: 0,
+  totalPages: 0,
+  statusCounts: {},
+});
 
 export const useOrdersStore = defineStore('orders', () => {
   const auth = useAuthStore();
@@ -12,6 +18,7 @@ export const useOrdersStore = defineStore('orders', () => {
   const orders = ref([]);
   const meta = ref(emptyMeta());
   const statusFilter = ref('');
+  const search = ref('');
   const isLoading = ref(false);
   const loadError = ref('');
   let latestLoad = 0;
@@ -26,15 +33,21 @@ export const useOrdersStore = defineStore('orders', () => {
     }
   }
 
-  async function load({ page = meta.value.page, status = statusFilter.value } = {}) {
+  /** Loads the list. Anything not given stays as it is now. */
+  async function load(changes = {}) {
     latestLoad += 1;
     const thisLoad = latestLoad;
-    statusFilter.value = status;
+    const page = changes.page ?? meta.value.page;
+    statusFilter.value = changes.status ?? statusFilter.value;
+    search.value = changes.search ?? search.value;
     isLoading.value = true;
 
     try {
       const result = await withLogin((token) =>
-        ordersApi.fetchOrders({ page, limit: PAGE_SIZE, status }, token),
+        ordersApi.fetchOrders(
+          { page, limit: PAGE_SIZE, status: statusFilter.value, search: search.value },
+          token,
+        ),
       );
       // A newer request is under way, so this answer is out of date.
       if (thisLoad !== latestLoad) return;
@@ -42,7 +55,7 @@ export const useOrdersStore = defineStore('orders', () => {
       const { totalPages } = result.meta;
       if (totalPages > 0 && page > totalPages) {
         // The last order on this page has moved elsewhere, so step back.
-        await load({ page: totalPages, status });
+        await load({ page: totalPages });
         return;
       }
       orders.value = result.data;
@@ -76,6 +89,7 @@ export const useOrdersStore = defineStore('orders', () => {
     orders.value = [];
     meta.value = emptyMeta();
     statusFilter.value = '';
+    search.value = '';
     isLoading.value = false;
     loadError.value = '';
   }
@@ -84,6 +98,7 @@ export const useOrdersStore = defineStore('orders', () => {
     orders,
     meta,
     statusFilter,
+    search,
     isLoading,
     loadError,
     load,

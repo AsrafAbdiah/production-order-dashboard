@@ -1,8 +1,9 @@
 import { request } from './client';
 
-export function fetchOrders({ page, limit, status }, token) {
+export function fetchOrders({ page, limit, status, search }, token) {
   const query = new URLSearchParams({ page, limit });
   if (status) query.set('status', status);
+  if (search) query.set('search', search);
   return request(`/orders?${query}`, { token });
 }
 
