@@ -2,6 +2,8 @@
 
 A small ERP module where manufacturing managers view, create and update production orders. It has a Vue 3 dashboard, a Node.js REST API and a SQLite database.
 
+**[Open the live demo](https://production-orders.onrender.com)** and choose **Log in with the demo account**. The first login can take about a minute, because the free server sleeps when nobody is using it.
+
 ![The dashboard, with totals for open orders above a dense table of orders, their status, due date and priority](docs/dashboard.jpg)
 
 **Contents:** [Why it matters](#why-it-matters) · [Run it locally](#run-it-locally) · [API](#api) · [Architecture](#architecture) · [Technical choices](#technical-choices) · [Scalability](#scalability) · [Testing](#testing) · [Assumptions](#assumptions) · [Known limitations](#known-limitations) · [AI Usage Log](#ai-usage-log)
@@ -59,6 +61,10 @@ With `NODE_ENV=production`, two things change:
 - The sample data and public demo account are off unless `SEED_DEMO_DATA=true`.
 
 Production builds of the dashboard hide the one-click demo login unless `VITE_SHOW_DEMO_LOGIN=true`.
+
+### Live demo
+
+[render.yaml](render.yaml) describes the hosting on Render: the dashboard as a static site and the API as a web service. Render generates the `JWT_SECRET`, so no secret is stored in this repository.
 
 ## API
 
@@ -268,6 +274,7 @@ A few tests guard against problems that are easy to miss: two updates at the sam
 
 - **All late orders score 100**, so the score does not show which one is worse. The list still puts the oldest due date first.
 - **"Due In" uses the viewer's date**, while the totals and priority use the factory's. For someone in a distant timezone, they can differ by a day.
+- **The live demo forgets its changes.** Free Render servers have no permanent storage, so the sample orders start fresh after each restart. Everyone shares the same demo account.
 - **A token cannot be cancelled early.** It expires after one hour.
 - **The token is kept in `sessionStorage`**, which a malicious script on the page could read. A real product should use an `httpOnly` cookie.
 - **There is no record of who changed what.** An ERP system would need an audit log.
@@ -352,13 +359,15 @@ The prompts below are rewritten for clarity. They describe what I asked for in e
 
 ### 7. Publishing
 
-**Prompt**
+**Prompts**
 
 > Publish the project on GitHub.
 
-**Output:** a check of every file and commit for secrets and personal details, a test of the setup steps on a fresh copy, and this repository.
+> Set up a live demo.
 
-**How I used it:** I decided what to publish and approved it before the upload.
+**Output:** a check of every file and commit for secrets and personal details, a test of the setup steps on a fresh copy, this repository, and the Render settings for the live demo. Testing the demo showed that the limit on failed logins counted all visitors together, which Claude then fixed.
+
+**How I used it:** I decided what to publish, approved it before the upload, and created the services on Render.
 
 ### My own changes
 

@@ -20,8 +20,9 @@ services:
         generateValue: true
       - key: SEED_DEMO_DATA
         value: "true"
+      # Requests pass through Cloudflare and Render before they reach the API.
       - key: TRUST_PROXY_HOPS
-        value: "1"
+        value: "3"
       - key: CORS_ORIGIN
         fromService:
           name: production-orders
